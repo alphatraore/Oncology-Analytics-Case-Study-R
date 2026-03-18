@@ -1,0 +1,448 @@
+---
+title: "Oncology Analytics Case Study (R)"
+subtitle: "Diagnosis classification, time to treatment initiation, first-line regimen inference, and baseline patient characteristics"
+author: "Alpha Traore"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+editor: visual
+---
+
+**Setup: install & load required packages**
+
+```{r}
+options(repos = c(CRAN = "https://cloud.r-project.org"))
+
+if (!requireNamespace("pacman", quietly = TRUE)) install.packages("pacman")
+
+pacman::p_load(
+  tidyverse,
+  gtsummary,
+  arm,
+  gt,
+  BiocManager,
+  lubridate,
+  knitr,
+  forcats
+)
+```
+
+**Load Raw Data Inputs**
+
+```{r}
+#| message: false
+#| warning: false
+
+demo <- read_csv("Patient_Demographics.csv") 
+
+# Check the date format -> "Date"
+# class(demo$birth_date) 
+
+demo |>
+  slice_head(n = 5) |>
+  kable(caption = "First 5 Observations")
+
+```
+
+```{r}
+#| message: false
+#| warning: false
+
+treat <- read_csv("Patient_Treatment_(2).csv")
+
+# Check the date format --> [1] "character" and mdy
+# class(treat$treatment_date) 
+# head(treat$treatment_date)
+
+treat <- treat |>
+  mutate(trtdt = mdy(trimws(treatment_date)))
+
+treat |>
+  slice_head(n = 5) |>
+  kable(caption = "First 5 Observations")
+```
+
+```{r}
+#| message: false
+#| warning: false
+
+diag <- read_csv("Patient_Diagnosis_(2).csv")
+
+# Check the date format  --> [1] "character" mdy
+# class(diag$diagnosis_date) 
+# head(diag$diagnosis_date)
+
+diag <- diag |>
+  mutate(diagdt = mdy(trimws(diagnosis_date)))
+
+diag |>
+  slice_head(n = 5) |>
+  kable(caption = "First 5 Observations")
+
+```
+
+## 1) Number and Proportion of Patients Diagnosed With Each Type of Cancer
+
+The number and proportion of patients diagnosed with each type of cancer were calculated based on each patient’s earliest recorded diagnosis. Patients with multiple cancer types were categorized as **Breast Cancer+Colon Cancer** if both were present; otherwise as **Breast Cancer** or **Colon Cancer** if only one type was recorded.
+
+```{r}
+
+diag1 <- diag |>
+  group_by(patient_id) |>
+  summarise(
+    diagnosis = case_when(
+      all(c("Breast Cancer", "Colon Cancer") %in% diagnosis) ~ 
+      "Breast Cancer + Colon Cancer",
+      "Breast Cancer" %in% diagnosis ~ "Breast Cancer",
+      "Colon Cancer"  %in% diagnosis ~ "Colon Cancer",
+      TRUE ~ NA_character_
+    ),
+    .groups = "drop"
+  )
+
+diag2 <- diag1 |> 
+  dplyr::select(diagnosis)
+```
+
+```{r}
+
+# tbl_summary(diag2)
+
+diag2 |> 
+  mutate(diagnosis = forcats::fct_infreq(diagnosis)) |> 
+  
+  tbl_summary(
+    include = diagnosis,
+    label = list(diagnosis ~ "Diagnosis Category")
+  ) |> 
+  modify_caption("**Table 1. Diagnosis Distribution (Ordered by Frequency)**")
+
+```
+
+## 2) Time to Treatment Start (Days)
+
+Time to treatment start (days) was defined as the number of days between a patient’s earliest diagnosis date and their first treatment start date.
+
+**Earliest diagnosis per patient**
+
+```{r}
+diag3 <- diag |> 
+  dplyr::select(patient_id, diagdt) |> 
+  arrange(patient_id, diagdt) |> 
+  group_by(patient_id) |> 
+  slice(1) |> 
+  ungroup()
+```
+
+**First treatment date for each patient**
+
+```{r}
+treat2 <- treat |> 
+  dplyr::select(patient_id, trtdt) |> 
+  arrange(patient_id, trtdt) |> 
+  group_by(patient_id) |> 
+  slice(1) |> 
+  ungroup()
+```
+
+**Merge treatment, diagnosis, and cancer category data sets using patient id as the key.**
+
+```{r}
+trtdia <- treat2 |> 
+  left_join(diag3, by = "patient_id") |> 
+  mutate(aval=(trtdt-diagdt+1))
+
+diag4 <- diag1 |> 
+  dplyr::select(patient_id, diagnosis)
+
+
+trtdiacat <- trtdia |> 
+  left_join(diag4, by = "patient_id") 
+
+```
+
+```{r}
+#| label: listing
+
+l <- trtdiacat |> 
+  arrange(aval) |> 
+  dplyr::select(patient_id, diagnosis,trtdt, diagdt,  aval)
+
+gtl <- l |>
+  gt() |> 
+  cols_label(
+    patient_id = "Patient ID",
+    diagnosis  = "Diagnosis",
+    diagdt     = "Diagnosis date",
+    trtdt      = "Treatment date",
+    aval       = "Time to Treat (Days)"
+  ) |> 
+  tab_footnote(
+    footnote  = "Treatment start date (index treatment).",
+    locations = cells_column_labels(columns = trtdt)
+  ) |> 
+  tab_footnote(
+    footnote  = "Diagnosis date (index diagnosis).",
+    locations = cells_column_labels(columns = diagdt)
+  ) |> 
+  tab_footnote(
+    footnote  = "Computed as (Treatment date − Diagnosis date +1) in days.",
+    locations = cells_column_labels(columns = aval)
+  ) |>  
+  tab_footnote(
+  footnote  = "Cancer type/category as provided in source. Patients may be diagnosed with more than one cancer type; those with both breast and colon cancer are categorized as “both breast and colon cancer”.",
+  locations = cells_column_labels(columns = diagnosis)
+  ) |> 
+  tab_header(
+  title = md("**Listing 1: Number and proportion of patients diagnosed with each type of cancer**"),
+  subtitle = md("Patients with both breast and colon cancer are categorized as **both breast and colon cancer**.")
+)
+
+
+gtl
+```
+
+**Data quality note:** Patient **8827** has a **negative time-to-treatment** because treatment start occurs before the earliest recorded diagnosis date. This likely reflects **incomplete prior diagnosis history** in the extract and/or **date inconsistencies** and was **flagged for review**.
+
+**Patient 4256** was diagnosed with breast cancer; however, no treatment records were observed in the extracted data set (possible missing treatment data or treated outside capture).
+
+```{r}
+td <- trtdiacat |> 
+  dplyr::select(diagnosis, aval) |> 
+  mutate(diagnosis = factor(diagnosis,
+                            levels = c("Breast Cancer", 
+                                       "Colon Cancer", 
+                                       "Breast Cancer + Colon Cancer")
+                            ), 
+         aval = as.numeric(aval, units = "days")   # <- removes "days"
+    )
+
+
+tlf_ttt_gts <- function(td,
+                        title = "Table 2: Number and proportion of patients diagnosed with each type of cancer",
+                        subtitle = "Patients with both breast and colon cancer are categorized as **both breast and colon cancer.") {
+
+  dat <- td %>%
+    mutate(
+      diagnosis = factor(
+        diagnosis,
+        levels = c("Breast Cancer", "Colon Cancer", "Breast Cancer + Colon Cancer")
+      )
+    )
+
+  cont2 <- c(
+    "Mean"     = "{mean}",
+    "Median"   = "{median}",
+    "Min, Max" = "{min}, {max}"
+  )
+
+  tbl <- dat %>%
+    dplyr::select(diagnosis, aval) %>%
+    tbl_summary(
+      by = diagnosis,
+      type = all_continuous() ~ "continuous2",
+      statistic = list(all_continuous2() ~ cont2),
+      digits = all_continuous2() ~ 1,
+      label = list(aval ~ "Time to Treatment (days)"),
+      missing = "ifany",
+      missing_text = "Missing"
+    ) %>%
+    modify_caption(paste0("**", title, "**")) %>%
+    modify_spanning_header(all_stat_cols() ~ subtitle)
+
+  tbl
+}
+
+# Run:
+tlf_ttt_gts(td)
+```
+
+## 3) A patient’s first-line treatment
+
+## Regimen construction (rule-based, 30-day window)
+
+**Objective:** Derive regimen “episodes” per subject by grouping treatments initiated close in time.
+
+**Definitions:** - A *treatment record* represents a drug initiation/start event with a corresponding `treatment_start_date`. - A regimen is anchored at the first treatment start date in that regimen.
+
+**Algorithm (per subject):**\
+1. Sort treatment records by `treatment_start_date` (ascending).\
+2. Start **Regimen 1** and set the regimen **anchor date** to the earliest `treatment_start_date`.\
+3. For each subsequent record, assign it to the **current regimen** if: - `treatment_start_date - anchor_date <= 30` days, **and** - the gap from the immediately prior treatment record is `<= 30` days.\
+4. Start a **new regimen** (reset anchor date) when either condition is met: - **Gap rule:** `treatment_start_date - prior_treatment_start_date > 30` days, or - **Window rule:** `treatment_start_date - anchor_date > 30` days.\
+5. Summarize each regimen using: - `regimen_start` = minimum start date; `regimen_end` = maximum start date, - `regimen_drugs` = sorted unique drug names concatenated (e.g., `A + B`).
+
+```{r}
+
+treat_regi <- treat |> 
+  arrange(patient_id, trtdt) |> 
+  group_by(patient_id) |> 
+  mutate(
+    days_from_prev = as.numeric(trtdt - lag(trtdt)),
+    
+    new_regimen_flag = case_when(
+      is.na(days_from_prev) ~ 1,
+      days_from_prev > 30 ~ 1,
+      TRUE ~ 0
+    ),
+    
+    regimen_number = cumsum(new_regimen_flag)
+  ) %>%
+  
+  group_by(patient_id, regimen_number) %>%
+  
+  summarise(
+    regimen_start = min(trtdt),
+    regimen_end   = max(trtdt),
+    regimen_drug = paste(sort(unique(drug_code)), collapse = " + "),
+    .groups = "drop"
+  )
+
+```
+
+**First-line therapy** was defined as the earliest derived regimen episode (regimen_number =1) per subject.
+
+```{r}
+treat_regi2 <- treat_regi |> 
+  filter(regimen_number=='1') |> 
+  mutate(firstline=regimen_drug) |> 
+  dplyr::select(patient_id,regimen_start, firstline)
+
+```
+
+**First-line drug regimen(s) within each cancer category (Breast only / Colon only / Both breast + colon).**
+
+```{r}
+firsline_cat <-treat_regi2 |> 
+  left_join(diag1, by="patient_id")
+
+```
+
+```{r}
+#| label: listing 2
+
+l <- firsline_cat |> 
+  arrange(regimen_start) |> 
+  dplyr::select(patient_id, regimen_start, diagnosis,firstline)
+
+gtl <- l |>
+  gt() |> 
+  cols_label(
+    patient_id     = "Patient ID",
+    diagnosis      = "Diagnosis",
+    regimen_start  = "Treatment Start date",
+    firstline      = "First-line Therapy)"
+  ) |> 
+
+  tab_header(
+  title = md("**Listing 2: First-Line Drug Regimens by Cancer Category (Breast Only / Colon Only / Both Breast and Colon)**")
+)
+
+
+gtl
+```
+
+## 4) Baseline characteristics by first cancer diagnosis Table
+
+```{r}
+
+#------------------------------------------------------------
+# Derive FIRST (earliest) diagnosis per patient
+#------------------------------------------------------------
+# - Order diagnosis records within each patient by diagnosis date
+# - Keep the earliest record (slice(1)) → one row per patient
+
+diagfirst <- diag |>  
+  arrange(patient_id, diagnosis_date) |> 
+  group_by(patient_id) |> 
+  slice(1) |> 
+  ungroup()
+
+#------------------------------------------------------------
+# Merge demographics + first diagnosis, then derive age at diagnosis
+#------------------------------------------------------------
+# - Left join keeps all patients from demo (even if diagnosis is missing)
+# - Convert dates to Date class for proper date arithmetic
+# - Age is calculated in years using 365.25 (leap-year adjusted) and truncated to an integer
+
+demodiag <- demo |> 
+  left_join(diagfirst, by = "patient_id") |> 
+  mutate(
+    diagdt     = as.Date(diagdt),
+    birth_date = as.Date(birth_date),
+    age        = as.integer((diagdt - birth_date) / 365.25)
+  )
+
+# demodiag
+# diagfirst
+```
+
+```{r}
+
+tlf_baseline_gts <- function(
+  demodiag,
+  title = "Table 3. Baseline characteristics by first cancer diagnosis"
+) {
+
+  # -------------------------------------------------------------------------
+  # Purpose:
+  #   Create a baseline characteristics table (Table 3) stratified by first
+  #   cancer diagnosis using gtsummary::tbl_summary().
+  #
+  # Inputs:
+  #   demodiag: patient-level dataset containing diagnosis and baseline vars:
+  #     - diagnosis, age, birth_sex, stage_dx, region
+  #   title: table caption shown above the output table.
+  #
+  # Output:
+  #   Returns a gtsummary table object.
+  # -------------------------------------------------------------------------  
+  
+  # ---- 1) Prepare analysis dataset ----
+  dat <- demodiag %>%
+    dplyr::mutate(
+      diagnosis  = factor(diagnosis, levels = c("Breast Cancer", "Colon Cancer")),
+      birth_sex  = factor(birth_sex, levels = c("F", "M")),
+      stage_dx   = factor(stage_dx, levels = c("I", "II", "III", "IV")),
+      region     = factor(region, levels = c("Mid-west", "Northeast", "South", "West"))
+    )
+
+  # ---- 2) Continuous2 statistics block ----
+  cont2 <- c(
+    "n (missing)" = "{N_nonmiss} ({N_miss})",
+    "Mean (SD)"   = "{mean} ({sd})",
+    "Median"      = "{median}",
+    "Q1, Q3"      = "{p25}, {p75}",
+    "Min, Max"    = "{min}, {max}"
+  )
+
+  # ---- 3) gtsummary table ----
+  tbl <- dat %>%
+    dplyr::select(diagnosis, age, birth_sex, stage_dx, region) %>%
+    gtsummary::tbl_summary(
+      by = diagnosis,
+      type = gtsummary::all_continuous() ~ "continuous2",
+      statistic = list(
+        gtsummary::all_categorical() ~ "{n} ({p}%)",
+        gtsummary::all_continuous2() ~ cont2
+      ),
+      digits = gtsummary::all_continuous2() ~ 1,
+      label = list(
+        age       ~ "Age (years)",
+        birth_sex ~ "Sex, n (%)",
+        region    ~ "Region, n (%)",
+        stage_dx  ~ "Stage, n (%)"
+      ),
+      missing = "ifany",
+      missing_text = "Missing"
+    ) %>%
+    gtsummary::modify_caption(paste0("**", title, "**"))
+
+  # ---- 4) Return ----
+  tbl
+}
+
+# Run:
+tlf_baseline_gts(demodiag)
+```
