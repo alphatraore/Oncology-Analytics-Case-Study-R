@@ -1,2 +1,23 @@
+# R / RStudio
+.Rproj.user/
+.Rhistory
+.RData
+.Ruserdata
+
+# Quarto / knitr temporary files
+*_files/
+*_cache/
+.quarto/
+
+# Logs
+*.log
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Ignore CSV files
+*.csv
+
 /.quarto/
 **/*.quarto_ipynb
