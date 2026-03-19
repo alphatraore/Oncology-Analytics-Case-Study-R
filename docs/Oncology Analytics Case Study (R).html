@@ -1,0 +1,4246 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en"><head>
+
+<meta charset="utf-8">
+<meta name="generator" content="quarto-1.9.35">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+
+<meta name="author" content="Alpha Traore">
+
+<title>Oncology Analytics Case Study (R)</title>
+<style>
+/* Default styles provided by pandoc.
+** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+*/
+code{white-space: pre-wrap;}
+span.smallcaps{font-variant: small-caps;}
+div.columns{display: flex; gap: min(4vw, 1.5em);}
+div.column{flex: auto; overflow-x: auto;}
+div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+ul.task-list{list-style: none;}
+ul.task-list li input[type="checkbox"] {
+  width: 0.8em;
+  margin: 0 0.8em 0.2em -1em; /* quarto-specific, see https://github.com/quarto-dev/quarto-cli/issues/4556 */ 
+  vertical-align: middle;
+}
+/* CSS for syntax highlighting */
+html { -webkit-text-size-adjust: 100%; }
+pre > code.sourceCode { white-space: pre; position: relative; }
+pre > code.sourceCode > span { display: inline-block; line-height: 1.25; }
+pre > code.sourceCode > span:empty { height: 1.2em; }
+.sourceCode { overflow: visible; }
+code.sourceCode > span { color: inherit; text-decoration: inherit; }
+div.sourceCode { margin: 1em 0; }
+pre.sourceCode { margin: 0; }
+@media screen {
+div.sourceCode { overflow: auto; }
+}
+@media print {
+pre > code.sourceCode { white-space: pre-wrap; }
+pre > code.sourceCode > span { text-indent: -5em; padding-left: 5em; }
+}
+pre.numberSource code
+  { counter-reset: source-line 0; }
+pre.numberSource code > span
+  { position: relative; left: -4em; counter-increment: source-line; }
+pre.numberSource code > span > a:first-child::before
+  { content: counter(source-line);
+    position: relative; left: -1em; text-align: right; vertical-align: baseline;
+    border: none; display: inline-block;
+    -webkit-touch-callout: none; -webkit-user-select: none;
+    -khtml-user-select: none; -moz-user-select: none;
+    -ms-user-select: none; user-select: none;
+    padding: 0 4px; width: 4em;
+  }
+pre.numberSource { margin-left: 3em;  padding-left: 4px; }
+div.sourceCode
+  {   }
+@media screen {
+pre > code.sourceCode > span > a:first-child::before { text-decoration: underline; }
+}
+</style>
+
+
+<script src="site_libs/quarto-nav/quarto-nav.js"></script>
+<script src="site_libs/clipboard/clipboard.min.js"></script>
+<script src="site_libs/quarto-search/autocomplete.umd.js"></script>
+<script src="site_libs/quarto-search/fuse.min.js"></script>
+<script src="site_libs/quarto-search/quarto-search.js"></script>
+<meta name="quarto:offset" content="./">
+<script src="site_libs/quarto-html/quarto.js" type="module"></script>
+<script src="site_libs/quarto-html/tabsets/tabsets.js" type="module"></script>
+<script src="site_libs/quarto-html/popper.min.js"></script>
+<script src="site_libs/quarto-html/tippy.umd.min.js"></script>
+<script src="site_libs/quarto-html/anchor.min.js"></script>
+<link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-46f66b053e56abd73bb6e954d61a315b.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<script src="site_libs/bootstrap/bootstrap.min.js"></script>
+<link href="site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
+<link href="site_libs/bootstrap/bootstrap-ece42c8223ec2bf36298a08f122c9a68.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script id="quarto-search-options" type="application/json">{
+  "location": "sidebar",
+  "copy-button": false,
+  "collapse-after": 3,
+  "panel-placement": "start",
+  "type": "textbox",
+  "limit": 50,
+  "keyboard-shortcut": [
+    "f",
+    "/",
+    "s"
+  ],
+  "show-item-context": false,
+  "language": {
+    "search-no-results-text": "No results",
+    "search-matching-documents-text": "matching documents",
+    "search-copy-link-title": "Copy link to search",
+    "search-hide-matches-text": "Hide additional matches",
+    "search-more-match-text": "more match in this document",
+    "search-more-matches-text": "more matches in this document",
+    "search-clear-button-title": "Clear",
+    "search-text-placeholder": "",
+    "search-detached-cancel-button-title": "Cancel",
+    "search-submit-button-title": "Submit",
+    "search-label": "Search"
+  }
+}</script>
+
+
+</head>
+
+<body class="quarto-light">
+
+<div id="quarto-search-results"></div>
+<!-- content -->
+<div id="quarto-content" class="quarto-container page-columns page-rows-contents page-layout-article">
+<!-- sidebar -->
+<!-- margin-sidebar -->
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
+        <nav id="TOC" role="doc-toc" class="toc-active">
+    <h2 id="toc-title">On this page</h2>
+   
+  <ul class="collapse">
+  <li><a href="#number-and-proportion-of-patients-diagnosed-with-each-type-of-cancer" id="toc-number-and-proportion-of-patients-diagnosed-with-each-type-of-cancer" class="nav-link active" data-scroll-target="#number-and-proportion-of-patients-diagnosed-with-each-type-of-cancer">1) Number and Proportion of Patients Diagnosed With Each Type of Cancer</a></li>
+  <li><a href="#time-to-treatment-start-days" id="toc-time-to-treatment-start-days" class="nav-link" data-scroll-target="#time-to-treatment-start-days">2) Time to Treatment Start (Days)</a></li>
+  <li><a href="#a-patients-first-line-treatment" id="toc-a-patients-first-line-treatment" class="nav-link" data-scroll-target="#a-patients-first-line-treatment">3) A patient’s first-line treatment</a></li>
+  <li><a href="#regimen-construction-rule-based-30-day-window" id="toc-regimen-construction-rule-based-30-day-window" class="nav-link" data-scroll-target="#regimen-construction-rule-based-30-day-window">Regimen construction (rule-based, 30-day window)</a></li>
+  <li><a href="#baseline-characteristics-by-first-cancer-diagnosis-table" id="toc-baseline-characteristics-by-first-cancer-diagnosis-table" class="nav-link" data-scroll-target="#baseline-characteristics-by-first-cancer-diagnosis-table">4) Baseline characteristics by first cancer diagnosis Table</a></li>
+  </ul>
+</nav>
+    </div>
+<!-- main -->
+<main class="content" id="quarto-document-content">
+
+<header id="title-block-header" class="quarto-title-block default">
+<div class="quarto-title">
+<h1 class="title">Oncology Analytics Case Study (R)</h1>
+<p class="subtitle lead">Diagnosis classification, time to treatment initiation, first-line regimen inference, and baseline patient characteristics</p>
+</div>
+
+
+
+<div class="quarto-title-meta">
+
+    <div>
+    <div class="quarto-title-meta-heading">Author</div>
+    <div class="quarto-title-meta-contents">
+             <p>Alpha Traore </p>
+          </div>
+  </div>
+    
+  
+    
+  </div>
+  
+
+
+</header>
+
+
+<p><strong>Setup: install &amp; load required packages</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb1"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">options</span>(<span class="at">repos =</span> <span class="fu">c</span>(<span class="at">CRAN =</span> <span class="st">"https://cloud.r-project.org"</span>))</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="cf">if</span> (<span class="sc">!</span><span class="fu">requireNamespace</span>(<span class="st">"pacman"</span>, <span class="at">quietly =</span> <span class="cn">TRUE</span>)) <span class="fu">install.packages</span>(<span class="st">"pacman"</span>)</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>pacman<span class="sc">::</span><span class="fu">p_load</span>(</span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a>  tidyverse,</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a>  gtsummary,</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>  arm,</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>  gt,</span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>  BiocManager,</span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>  lubridate,</span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a>  knitr,</span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a>  forcats</span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Load Raw Data Inputs</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb2"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>demo <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"Patient_Demographics.csv"</span>) </span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the date format -&gt; "Date"</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="co"># class(demo$birth_date) </span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>demo <span class="sc">|&gt;</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"First 5 Observations"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>First 5 Observations</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">patient_id</th>
+<th style="text-align: left;">birth_sex</th>
+<th style="text-align: left;">birth_date</th>
+<th style="text-align: left;">region</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2038</td>
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">1939-10-16</td>
+<td style="text-align: left;">South</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2120</td>
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">1964-10-22</td>
+<td style="text-align: left;">Mid-west</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2175</td>
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">1946-12-03</td>
+<td style="text-align: left;">Northeast</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2238</td>
+<td style="text-align: left;">F</td>
+<td style="text-align: left;">1986-11-12</td>
+<td style="text-align: left;">Northeast</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2407</td>
+<td style="text-align: left;">M</td>
+<td style="text-align: left;">1945-07-02</td>
+<td style="text-align: left;">Mid-west</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb3"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a>treat <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"Patient_Treatment_(2).csv"</span>)</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the date format --&gt; [1] "character" and mdy</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="co"># class(treat$treatment_date) </span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="co"># head(treat$treatment_date)</span></span>
+<span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>treat <span class="ot">&lt;-</span> treat <span class="sc">|&gt;</span></span>
+<span id="cb3-8"><a href="#cb3-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">trtdt =</span> <span class="fu">mdy</span>(<span class="fu">trimws</span>(treatment_date)))</span>
+<span id="cb3-9"><a href="#cb3-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a>treat <span class="sc">|&gt;</span></span>
+<span id="cb3-11"><a href="#cb3-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb3-12"><a href="#cb3-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"First 5 Observations"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>First 5 Observations</caption>
+<thead>
+<tr class="header">
+<th style="text-align: right;">patient_id</th>
+<th style="text-align: left;">treatment_date</th>
+<th style="text-align: left;">drug_code</th>
+<th style="text-align: left;">trtdt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2720</td>
+<td style="text-align: left;">1/20/10</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">2010-01-20</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2238</td>
+<td style="text-align: left;">1/21/10</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">2010-01-21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2120</td>
+<td style="text-align: left;">1/23/10</td>
+<td style="text-align: left;">B</td>
+<td style="text-align: left;">2010-01-23</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2038</td>
+<td style="text-align: left;">1/24/10</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">2010-01-24</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2120</td>
+<td style="text-align: left;">1/24/10</td>
+<td style="text-align: left;">A</td>
+<td style="text-align: left;">2010-01-24</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb4"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> <span class="fu">read_csv</span>(<span class="st">"Patient_Diagnosis_(2).csv"</span>)</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Check the date format  --&gt; [1] "character" mdy</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="co"># class(diag$diagnosis_date) </span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># head(diag$diagnosis_date)</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>diag <span class="ot">&lt;-</span> diag <span class="sc">|&gt;</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diagdt =</span> <span class="fu">mdy</span>(<span class="fu">trimws</span>(diagnosis_date)))</span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a>diag <span class="sc">|&gt;</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice_head</span>(<span class="at">n =</span> <span class="dv">5</span>) <span class="sc">|&gt;</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>  <span class="fu">kable</span>(<span class="at">caption =</span> <span class="st">"First 5 Observations"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<table class="caption-top table table-sm table-striped small">
+<caption>First 5 Observations</caption>
+<colgroup>
+<col style="width: 14%">
+<col style="width: 20%">
+<col style="width: 20%">
+<col style="width: 18%">
+<col style="width: 12%">
+<col style="width: 14%">
+</colgroup>
+<thead>
+<tr class="header">
+<th style="text-align: right;">patient_id</th>
+<th style="text-align: left;">diagnosis_date</th>
+<th style="text-align: right;">diagnosis_code</th>
+<th style="text-align: left;">diagnosis</th>
+<th style="text-align: left;">stage_dx</th>
+<th style="text-align: left;">diagdt</th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td style="text-align: right;">2120</td>
+<td style="text-align: left;">1/9/10</td>
+<td style="text-align: right;">174.1</td>
+<td style="text-align: left;">Breast Cancer</td>
+<td style="text-align: left;">IV</td>
+<td style="text-align: left;">2010-01-09</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2720</td>
+<td style="text-align: left;">1/9/10</td>
+<td style="text-align: right;">174.1</td>
+<td style="text-align: left;">Breast Cancer</td>
+<td style="text-align: left;">II</td>
+<td style="text-align: left;">2010-01-09</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2038</td>
+<td style="text-align: left;">1/21/10</td>
+<td style="text-align: right;">174.9</td>
+<td style="text-align: left;">Breast Cancer</td>
+<td style="text-align: left;">III</td>
+<td style="text-align: left;">2010-01-21</td>
+</tr>
+<tr class="even">
+<td style="text-align: right;">2238</td>
+<td style="text-align: left;">1/21/10</td>
+<td style="text-align: right;">174.9</td>
+<td style="text-align: left;">Breast Cancer</td>
+<td style="text-align: left;">IV</td>
+<td style="text-align: left;">2010-01-21</td>
+</tr>
+<tr class="odd">
+<td style="text-align: right;">2175</td>
+<td style="text-align: left;">2/17/10</td>
+<td style="text-align: right;">174.7</td>
+<td style="text-align: left;">Breast Cancer</td>
+<td style="text-align: left;">III</td>
+<td style="text-align: left;">2010-02-17</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<section id="number-and-proportion-of-patients-diagnosed-with-each-type-of-cancer" class="level2">
+<h2 class="anchored" data-anchor-id="number-and-proportion-of-patients-diagnosed-with-each-type-of-cancer">1) Number and Proportion of Patients Diagnosed With Each Type of Cancer</h2>
+<p>The number and proportion of patients diagnosed with each type of cancer were calculated based on each patient’s earliest recorded diagnosis. Patients with multiple cancer types were categorized as <strong>Breast Cancer+Colon Cancer</strong> if both were present; otherwise as <strong>Breast Cancer</strong> or <strong>Colon Cancer</strong> if only one type was recorded.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb5"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>diag1 <span class="ot">&lt;-</span> diag <span class="sc">|&gt;</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(patient_id) <span class="sc">|&gt;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>    <span class="at">diagnosis =</span> <span class="fu">case_when</span>(</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>      <span class="fu">all</span>(<span class="fu">c</span>(<span class="st">"Breast Cancer"</span>, <span class="st">"Colon Cancer"</span>) <span class="sc">%in%</span> diagnosis) <span class="sc">~</span> </span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Breast Cancer + Colon Cancer"</span>,</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Breast Cancer"</span> <span class="sc">%in%</span> diagnosis <span class="sc">~</span> <span class="st">"Breast Cancer"</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>      <span class="st">"Colon Cancer"</span>  <span class="sc">%in%</span> diagnosis <span class="sc">~</span> <span class="st">"Colon Cancer"</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="cn">NA_character_</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>diag2 <span class="ot">&lt;-</span> diag1 <span class="sc">|&gt;</span> </span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(diagnosis)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb6"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="co"># tbl_summary(diag2)</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>diag2 <span class="sc">|&gt;</span> </span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diagnosis =</span> forcats<span class="sc">::</span><span class="fu">fct_infreq</span>(diagnosis)) <span class="sc">|&gt;</span> </span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tbl_summary</span>(</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">include =</span> diagnosis,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">label =</span> <span class="fu">list</span>(diagnosis <span class="sc">~</span> <span class="st">"Diagnosis Category"</span>)</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">modify_caption</span>(<span class="st">"**Table 1. Diagnosis Distribution (Ordered by Frequency)**"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="bjihcjeyrp" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#bjihcjeyrp table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#bjihcjeyrp thead, #bjihcjeyrp tbody, #bjihcjeyrp tfoot, #bjihcjeyrp tr, #bjihcjeyrp td, #bjihcjeyrp th {
+  border-style: none;
+}
+
+#bjihcjeyrp p {
+  margin: 0;
+  padding: 0;
+}
+
+#bjihcjeyrp .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#bjihcjeyrp .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#bjihcjeyrp .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#bjihcjeyrp .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#bjihcjeyrp .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#bjihcjeyrp .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#bjihcjeyrp .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#bjihcjeyrp .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#bjihcjeyrp .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#bjihcjeyrp .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#bjihcjeyrp .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#bjihcjeyrp .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#bjihcjeyrp .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#bjihcjeyrp .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#bjihcjeyrp .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#bjihcjeyrp .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#bjihcjeyrp .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#bjihcjeyrp .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#bjihcjeyrp .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#bjihcjeyrp .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#bjihcjeyrp .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#bjihcjeyrp .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#bjihcjeyrp .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#bjihcjeyrp .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#bjihcjeyrp .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#bjihcjeyrp .gt_left {
+  text-align: left;
+}
+
+#bjihcjeyrp .gt_center {
+  text-align: center;
+}
+
+#bjihcjeyrp .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#bjihcjeyrp .gt_font_normal {
+  font-weight: normal;
+}
+
+#bjihcjeyrp .gt_font_bold {
+  font-weight: bold;
+}
+
+#bjihcjeyrp .gt_font_italic {
+  font-style: italic;
+}
+
+#bjihcjeyrp .gt_super {
+  font-size: 65%;
+}
+
+#bjihcjeyrp .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#bjihcjeyrp .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#bjihcjeyrp .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#bjihcjeyrp .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#bjihcjeyrp .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#bjihcjeyrp .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#bjihcjeyrp .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#bjihcjeyrp .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#bjihcjeyrp div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption><strong>Table 1. Diagnosis Distribution (Ordered by Frequency)</strong></caption>
+<colgroup>
+<col style="width: 50%">
+<col style="width: 50%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_0" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>N = 47</strong><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Diagnosis Category</td>
+<td class="gt_row gt_center" headers="stat_0"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Breast Cancer</td>
+<td class="gt_row gt_center" headers="stat_0">31 (66%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Colon Cancer</td>
+<td class="gt_row gt_center" headers="stat_0">11 (23%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_center" headers="stat_0">5 (11%)</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="2" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> n (%)</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="time-to-treatment-start-days" class="level2">
+<h2 class="anchored" data-anchor-id="time-to-treatment-start-days">2) Time to Treatment Start (Days)</h2>
+<p>Time to treatment start (days) was defined as the number of days between a patient’s earliest diagnosis date and their first treatment start date.</p>
+<p><strong>Earliest diagnosis per patient</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb7"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>diag3 <span class="ot">&lt;-</span> diag <span class="sc">|&gt;</span> </span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(patient_id, diagdt) <span class="sc">|&gt;</span> </span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(patient_id, diagdt) <span class="sc">|&gt;</span> </span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(patient_id) <span class="sc">|&gt;</span> </span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>First treatment date for each patient</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb8"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a>treat2 <span class="ot">&lt;-</span> treat <span class="sc">|&gt;</span> </span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(patient_id, trtdt) <span class="sc">|&gt;</span> </span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(patient_id, trtdt) <span class="sc">|&gt;</span> </span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(patient_id) <span class="sc">|&gt;</span> </span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>Merge treatment, diagnosis, and cancer category data sets using patient id as the key.</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb9"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a>trtdia <span class="ot">&lt;-</span> treat2 <span class="sc">|&gt;</span> </span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(diag3, <span class="at">by =</span> <span class="st">"patient_id"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">aval=</span>(trtdt<span class="sc">-</span>diagdt<span class="sc">+</span><span class="dv">1</span>))</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>diag4 <span class="ot">&lt;-</span> diag1 <span class="sc">|&gt;</span> </span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(patient_id, diagnosis)</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>trtdiacat <span class="ot">&lt;-</span> trtdia <span class="sc">|&gt;</span> </span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(diag4, <span class="at">by =</span> <span class="st">"patient_id"</span>) </span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb10"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a>l <span class="ot">&lt;-</span> trtdiacat <span class="sc">|&gt;</span> </span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(aval) <span class="sc">|&gt;</span> </span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(patient_id, diagnosis,trtdt, diagdt,  aval)</span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>gtl <span class="ot">&lt;-</span> l <span class="sc">|&gt;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">patient_id =</span> <span class="st">"Patient ID"</span>,</span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">diagnosis  =</span> <span class="st">"Diagnosis"</span>,</span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">diagdt     =</span> <span class="st">"Diagnosis date"</span>,</span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">trtdt      =</span> <span class="st">"Treatment date"</span>,</span>
+<span id="cb10-12"><a href="#cb10-12" aria-hidden="true" tabindex="-1"></a>    <span class="at">aval       =</span> <span class="st">"Time to Treat (Days)"</span></span>
+<span id="cb10-13"><a href="#cb10-13" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb10-14"><a href="#cb10-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_footnote</span>(</span>
+<span id="cb10-15"><a href="#cb10-15" aria-hidden="true" tabindex="-1"></a>    <span class="at">footnote  =</span> <span class="st">"Treatment start date (index treatment)."</span>,</span>
+<span id="cb10-16"><a href="#cb10-16" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>(<span class="at">columns =</span> trtdt)</span>
+<span id="cb10-17"><a href="#cb10-17" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb10-18"><a href="#cb10-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_footnote</span>(</span>
+<span id="cb10-19"><a href="#cb10-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">footnote  =</span> <span class="st">"Diagnosis date (index diagnosis)."</span>,</span>
+<span id="cb10-20"><a href="#cb10-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>(<span class="at">columns =</span> diagdt)</span>
+<span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb10-22"><a href="#cb10-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_footnote</span>(</span>
+<span id="cb10-23"><a href="#cb10-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">footnote  =</span> <span class="st">"Computed as (Treatment date − Diagnosis date +1) in days."</span>,</span>
+<span id="cb10-24"><a href="#cb10-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">locations =</span> <span class="fu">cells_column_labels</span>(<span class="at">columns =</span> aval)</span>
+<span id="cb10-25"><a href="#cb10-25" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span>  </span>
+<span id="cb10-26"><a href="#cb10-26" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_footnote</span>(</span>
+<span id="cb10-27"><a href="#cb10-27" aria-hidden="true" tabindex="-1"></a>  <span class="at">footnote  =</span> <span class="st">"Cancer type/category as provided in source. Patients may be diagnosed with more than one cancer type; those with both breast and colon cancer are categorized as “both breast and colon cancer”."</span>,</span>
+<span id="cb10-28"><a href="#cb10-28" aria-hidden="true" tabindex="-1"></a>  <span class="at">locations =</span> <span class="fu">cells_column_labels</span>(<span class="at">columns =</span> diagnosis)</span>
+<span id="cb10-29"><a href="#cb10-29" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb10-30"><a href="#cb10-30" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb10-31"><a href="#cb10-31" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="fu">md</span>(<span class="st">"**Listing 1: Number and proportion of patients diagnosed with each type of cancer**"</span>),</span>
+<span id="cb10-32"><a href="#cb10-32" aria-hidden="true" tabindex="-1"></a>  <span class="at">subtitle =</span> <span class="fu">md</span>(<span class="st">"Patients with both breast and colon cancer are categorized as **both breast and colon cancer**."</span>)</span>
+<span id="cb10-33"><a href="#cb10-33" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb10-34"><a href="#cb10-34" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-35"><a href="#cb10-35" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-36"><a href="#cb10-36" aria-hidden="true" tabindex="-1"></a>gtl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="fazpfedygo" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#fazpfedygo table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#fazpfedygo thead, #fazpfedygo tbody, #fazpfedygo tfoot, #fazpfedygo tr, #fazpfedygo td, #fazpfedygo th {
+  border-style: none;
+}
+
+#fazpfedygo p {
+  margin: 0;
+  padding: 0;
+}
+
+#fazpfedygo .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#fazpfedygo .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#fazpfedygo .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#fazpfedygo .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#fazpfedygo .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#fazpfedygo .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#fazpfedygo .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#fazpfedygo .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#fazpfedygo .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#fazpfedygo .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#fazpfedygo .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#fazpfedygo .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#fazpfedygo .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#fazpfedygo .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#fazpfedygo .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fazpfedygo .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#fazpfedygo .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#fazpfedygo .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#fazpfedygo .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fazpfedygo .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#fazpfedygo .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fazpfedygo .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#fazpfedygo .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fazpfedygo .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#fazpfedygo .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#fazpfedygo .gt_left {
+  text-align: left;
+}
+
+#fazpfedygo .gt_center {
+  text-align: center;
+}
+
+#fazpfedygo .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#fazpfedygo .gt_font_normal {
+  font-weight: normal;
+}
+
+#fazpfedygo .gt_font_bold {
+  font-weight: bold;
+}
+
+#fazpfedygo .gt_font_italic {
+  font-style: italic;
+}
+
+#fazpfedygo .gt_super {
+  font-size: 65%;
+}
+
+#fazpfedygo .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#fazpfedygo .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#fazpfedygo .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#fazpfedygo .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#fazpfedygo .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#fazpfedygo .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#fazpfedygo .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#fazpfedygo .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#fazpfedygo div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="5" class="gt_heading gt_title gt_font_normal"><strong>Listing 1: Number and proportion of patients diagnosed with each type of cancer</strong></td>
+</tr>
+<tr class="gt_heading even">
+<td colspan="5" class="gt_heading gt_subtitle gt_font_normal gt_bottom_border">Patients with both breast and colon cancer are categorized as <strong>both breast and colon cancer</strong>.</td>
+</tr>
+<tr class="gt_col_headings header">
+<th id="patient_id" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Patient ID</th>
+<th id="diagnosis" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Diagnosis<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="trtdt" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Treatment date<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>2</sup></span></th>
+<th id="diagdt" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Diagnosis date<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>3</sup></span></th>
+<th id="aval" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col">Time to Treat (Days)<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>4</sup></span></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">8827</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-07-18</td>
+<td class="gt_row gt_right" headers="diagdt">2013-07-21</td>
+<td class="gt_row gt_center" headers="aval">-2</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2238</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-01-21</td>
+<td class="gt_row gt_right" headers="diagdt">2010-01-21</td>
+<td class="gt_row gt_center" headers="aval">1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2475</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-02-17</td>
+<td class="gt_row gt_right" headers="diagdt">2010-02-17</td>
+<td class="gt_row gt_center" headers="aval">1</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3070</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-07-25</td>
+<td class="gt_row gt_right" headers="diagdt">2011-07-25</td>
+<td class="gt_row gt_center" headers="aval">1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3395</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-10-18</td>
+<td class="gt_row gt_right" headers="diagdt">2011-10-18</td>
+<td class="gt_row gt_center" headers="aval">1</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3749</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-12-18</td>
+<td class="gt_row gt_right" headers="diagdt">2011-12-18</td>
+<td class="gt_row gt_center" headers="aval">1</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">4057</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-01-25</td>
+<td class="gt_row gt_right" headers="diagdt">2012-01-25</td>
+<td class="gt_row gt_center" headers="aval">1</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2038</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-01-24</td>
+<td class="gt_row gt_right" headers="diagdt">2010-01-21</td>
+<td class="gt_row gt_center" headers="aval">4</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2762</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-01-10</td>
+<td class="gt_row gt_right" headers="diagdt">2011-01-07</td>
+<td class="gt_row gt_center" headers="aval">4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3095</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-07-13</td>
+<td class="gt_row gt_right" headers="diagdt">2011-07-10</td>
+<td class="gt_row gt_center" headers="aval">4</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">4692</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-04-30</td>
+<td class="gt_row gt_right" headers="diagdt">2012-04-27</td>
+<td class="gt_row gt_center" headers="aval">4</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2175</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-02-21</td>
+<td class="gt_row gt_right" headers="diagdt">2010-02-17</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2425</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-12-19</td>
+<td class="gt_row gt_right" headers="diagdt">2010-12-15</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2462</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-01-11</td>
+<td class="gt_row gt_right" headers="diagdt">2011-01-07</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2763</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-04-23</td>
+<td class="gt_row gt_right" headers="diagdt">2011-04-19</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3449</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-09-13</td>
+<td class="gt_row gt_right" headers="diagdt">2011-09-09</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3948</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-12-22</td>
+<td class="gt_row gt_right" headers="diagdt">2011-12-18</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">5259</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-05-17</td>
+<td class="gt_row gt_right" headers="diagdt">2012-05-13</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6281</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-08-16</td>
+<td class="gt_row gt_right" headers="diagdt">2012-08-12</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6321</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-09-10</td>
+<td class="gt_row gt_right" headers="diagdt">2012-09-06</td>
+<td class="gt_row gt_center" headers="aval">5</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2735</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-04-23</td>
+<td class="gt_row gt_right" headers="diagdt">2011-04-18</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">4354</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-02-09</td>
+<td class="gt_row gt_right" headers="diagdt">2012-02-04</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">4374</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-03-25</td>
+<td class="gt_row gt_right" headers="diagdt">2012-03-20</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">5657</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-06-12</td>
+<td class="gt_row gt_right" headers="diagdt">2012-06-07</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6837</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-10-25</td>
+<td class="gt_row gt_right" headers="diagdt">2012-10-20</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6840</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-11-20</td>
+<td class="gt_row gt_right" headers="diagdt">2012-11-15</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">7796</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-01-21</td>
+<td class="gt_row gt_right" headers="diagdt">2013-01-16</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">7976</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-03-11</td>
+<td class="gt_row gt_right" headers="diagdt">2013-03-06</td>
+<td class="gt_row gt_center" headers="aval">6</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2407</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-06-19</td>
+<td class="gt_row gt_right" headers="diagdt">2010-06-13</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2770</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-04-22</td>
+<td class="gt_row gt_right" headers="diagdt">2011-04-16</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3025</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-12-21</td>
+<td class="gt_row gt_right" headers="diagdt">2010-12-15</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">7242</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-01-23</td>
+<td class="gt_row gt_right" headers="diagdt">2013-01-17</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">7937</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-01-12</td>
+<td class="gt_row gt_right" headers="diagdt">2013-01-06</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">8480</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-05-22</td>
+<td class="gt_row gt_right" headers="diagdt">2013-05-16</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">8615</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-07-24</td>
+<td class="gt_row gt_right" headers="diagdt">2013-07-18</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">9331</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-08-29</td>
+<td class="gt_row gt_right" headers="diagdt">2013-08-23</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">9489</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-08-25</td>
+<td class="gt_row gt_right" headers="diagdt">2013-08-19</td>
+<td class="gt_row gt_center" headers="aval">7</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6877</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-12-03</td>
+<td class="gt_row gt_right" headers="diagdt">2012-11-26</td>
+<td class="gt_row gt_center" headers="aval">8</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6922</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-11-22</td>
+<td class="gt_row gt_right" headers="diagdt">2012-11-15</td>
+<td class="gt_row gt_center" headers="aval">8</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">7230</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2013-01-09</td>
+<td class="gt_row gt_right" headers="diagdt">2013-01-02</td>
+<td class="gt_row gt_center" headers="aval">8</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6889</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2012-11-22</td>
+<td class="gt_row gt_right" headers="diagdt">2012-11-14</td>
+<td class="gt_row gt_center" headers="aval">9</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2720</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-01-20</td>
+<td class="gt_row gt_right" headers="diagdt">2010-01-09</td>
+<td class="gt_row gt_center" headers="aval">12</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3757</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-10-22</td>
+<td class="gt_row gt_right" headers="diagdt">2011-10-11</td>
+<td class="gt_row gt_center" headers="aval">12</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2120</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-01-23</td>
+<td class="gt_row gt_right" headers="diagdt">2010-01-09</td>
+<td class="gt_row gt_center" headers="aval">15</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2607</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2010-07-03</td>
+<td class="gt_row gt_right" headers="diagdt">2010-06-13</td>
+<td class="gt_row gt_center" headers="aval">21</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2634</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_right" headers="trtdt">2011-12-20</td>
+<td class="gt_row gt_right" headers="diagdt">2011-02-19</td>
+<td class="gt_row gt_center" headers="aval">305</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> Cancer type/category as provided in source. Patients may be diagnosed with more than one cancer type; those with both breast and colon cancer are categorized as “both breast and colon cancer”.</td>
+</tr>
+<tr class="gt_footnotes even">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>2</sup></span> Treatment start date (index treatment).</td>
+</tr>
+<tr class="gt_footnotes odd">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>3</sup></span> Diagnosis date (index diagnosis).</td>
+</tr>
+<tr class="gt_footnotes even">
+<td colspan="5" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>4</sup></span> Computed as (Treatment date − Diagnosis date +1) in days.</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+<p><strong>Data quality note:</strong> Patient <strong>8827</strong> has a <strong>negative time-to-treatment</strong> because treatment start occurs before the earliest recorded diagnosis date. This likely reflects <strong>incomplete prior diagnosis history</strong> in the extract and/or <strong>date inconsistencies</strong> and was <strong>flagged for review</strong>.</p>
+<p><strong>Patient 4256</strong> was diagnosed with breast cancer; however, no treatment records were observed in the extracted data set (possible missing treatment data or treated outside capture).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb11"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a>td <span class="ot">&lt;-</span> trtdiacat <span class="sc">|&gt;</span> </span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(diagnosis, aval) <span class="sc">|&gt;</span> </span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">diagnosis =</span> <span class="fu">factor</span>(diagnosis,</span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>                            <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Breast Cancer"</span>, </span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>                                       <span class="st">"Colon Cancer"</span>, </span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>                                       <span class="st">"Breast Cancer + Colon Cancer"</span>)</span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>                            ), </span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>         <span class="at">aval =</span> <span class="fu">as.numeric</span>(aval, <span class="at">units =</span> <span class="st">"days"</span>)   <span class="co"># &lt;- removes "days"</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>tlf_ttt_gts <span class="ot">&lt;-</span> <span class="cf">function</span>(td,</span>
+<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>                        <span class="at">title =</span> <span class="st">"Table 2: Number and proportion of patients diagnosed with each type of cancer"</span>,</span>
+<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>                        <span class="at">subtitle =</span> <span class="st">"Patients with both breast and colon cancer are categorized as **both breast and colon cancer."</span>) {</span>
+<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>  dat <span class="ot">&lt;-</span> td <span class="sc">%&gt;%</span></span>
+<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>    <span class="fu">mutate</span>(</span>
+<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>      <span class="at">diagnosis =</span> <span class="fu">factor</span>(</span>
+<span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a>        diagnosis,</span>
+<span id="cb11-20"><a href="#cb11-20" aria-hidden="true" tabindex="-1"></a>        <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Breast Cancer"</span>, <span class="st">"Colon Cancer"</span>, <span class="st">"Breast Cancer + Colon Cancer"</span>)</span>
+<span id="cb11-21"><a href="#cb11-21" aria-hidden="true" tabindex="-1"></a>      )</span>
+<span id="cb11-22"><a href="#cb11-22" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb11-23"><a href="#cb11-23" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-24"><a href="#cb11-24" aria-hidden="true" tabindex="-1"></a>  cont2 <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb11-25"><a href="#cb11-25" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mean"</span>     <span class="ot">=</span> <span class="st">"{mean}"</span>,</span>
+<span id="cb11-26"><a href="#cb11-26" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Median"</span>   <span class="ot">=</span> <span class="st">"{median}"</span>,</span>
+<span id="cb11-27"><a href="#cb11-27" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Min, Max"</span> <span class="ot">=</span> <span class="st">"{min}, {max}"</span></span>
+<span id="cb11-28"><a href="#cb11-28" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb11-29"><a href="#cb11-29" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-30"><a href="#cb11-30" aria-hidden="true" tabindex="-1"></a>  tbl <span class="ot">&lt;-</span> dat <span class="sc">%&gt;%</span></span>
+<span id="cb11-31"><a href="#cb11-31" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(diagnosis, aval) <span class="sc">%&gt;%</span></span>
+<span id="cb11-32"><a href="#cb11-32" aria-hidden="true" tabindex="-1"></a>    <span class="fu">tbl_summary</span>(</span>
+<span id="cb11-33"><a href="#cb11-33" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> diagnosis,</span>
+<span id="cb11-34"><a href="#cb11-34" aria-hidden="true" tabindex="-1"></a>      <span class="at">type =</span> <span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="st">"continuous2"</span>,</span>
+<span id="cb11-35"><a href="#cb11-35" aria-hidden="true" tabindex="-1"></a>      <span class="at">statistic =</span> <span class="fu">list</span>(<span class="fu">all_continuous2</span>() <span class="sc">~</span> cont2),</span>
+<span id="cb11-36"><a href="#cb11-36" aria-hidden="true" tabindex="-1"></a>      <span class="at">digits =</span> <span class="fu">all_continuous2</span>() <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb11-37"><a href="#cb11-37" aria-hidden="true" tabindex="-1"></a>      <span class="at">label =</span> <span class="fu">list</span>(aval <span class="sc">~</span> <span class="st">"Time to Treatment (days)"</span>),</span>
+<span id="cb11-38"><a href="#cb11-38" aria-hidden="true" tabindex="-1"></a>      <span class="at">missing =</span> <span class="st">"ifany"</span>,</span>
+<span id="cb11-39"><a href="#cb11-39" aria-hidden="true" tabindex="-1"></a>      <span class="at">missing_text =</span> <span class="st">"Missing"</span></span>
+<span id="cb11-40"><a href="#cb11-40" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb11-41"><a href="#cb11-41" aria-hidden="true" tabindex="-1"></a>    <span class="fu">modify_caption</span>(<span class="fu">paste0</span>(<span class="st">"**"</span>, title, <span class="st">"**"</span>)) <span class="sc">%&gt;%</span></span>
+<span id="cb11-42"><a href="#cb11-42" aria-hidden="true" tabindex="-1"></a>    <span class="fu">modify_spanning_header</span>(<span class="fu">all_stat_cols</span>() <span class="sc">~</span> subtitle)</span>
+<span id="cb11-43"><a href="#cb11-43" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-44"><a href="#cb11-44" aria-hidden="true" tabindex="-1"></a>  tbl</span>
+<span id="cb11-45"><a href="#cb11-45" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb11-46"><a href="#cb11-46" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-47"><a href="#cb11-47" aria-hidden="true" tabindex="-1"></a><span class="co"># Run:</span></span>
+<span id="cb11-48"><a href="#cb11-48" aria-hidden="true" tabindex="-1"></a><span class="fu">tlf_ttt_gts</span>(td)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="vctdrvucaa" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#vctdrvucaa table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#vctdrvucaa thead, #vctdrvucaa tbody, #vctdrvucaa tfoot, #vctdrvucaa tr, #vctdrvucaa td, #vctdrvucaa th {
+  border-style: none;
+}
+
+#vctdrvucaa p {
+  margin: 0;
+  padding: 0;
+}
+
+#vctdrvucaa .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#vctdrvucaa .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#vctdrvucaa .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#vctdrvucaa .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#vctdrvucaa .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#vctdrvucaa .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#vctdrvucaa .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#vctdrvucaa .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#vctdrvucaa .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#vctdrvucaa .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#vctdrvucaa .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#vctdrvucaa .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#vctdrvucaa .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#vctdrvucaa .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#vctdrvucaa .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vctdrvucaa .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#vctdrvucaa .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#vctdrvucaa .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#vctdrvucaa .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vctdrvucaa .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#vctdrvucaa .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vctdrvucaa .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#vctdrvucaa .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vctdrvucaa .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#vctdrvucaa .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#vctdrvucaa .gt_left {
+  text-align: left;
+}
+
+#vctdrvucaa .gt_center {
+  text-align: center;
+}
+
+#vctdrvucaa .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#vctdrvucaa .gt_font_normal {
+  font-weight: normal;
+}
+
+#vctdrvucaa .gt_font_bold {
+  font-weight: bold;
+}
+
+#vctdrvucaa .gt_font_italic {
+  font-style: italic;
+}
+
+#vctdrvucaa .gt_super {
+  font-size: 65%;
+}
+
+#vctdrvucaa .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#vctdrvucaa .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#vctdrvucaa .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#vctdrvucaa .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#vctdrvucaa .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#vctdrvucaa .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#vctdrvucaa .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#vctdrvucaa .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#vctdrvucaa div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption><strong>Table 2: Number and proportion of patients diagnosed with each type of cancer</strong></caption>
+<colgroup>
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+<col style="width: 25%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings gt_spanner_row header">
+<th rowspan="2" id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th colspan="3" id="level 1; stat_1" class="gt_center gt_columns_top_border gt_column_spanner_outer" data-quarto-table-cell-role="th" scope="colgroup"><div class="gt_column_spanner">
+Patients with both breast and colon cancer are categorized as **both breast and colon cancer.
+</div></th>
+</tr>
+<tr class="gt_col_headings even">
+<th id="stat_1" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Breast Cancer</strong><br>
+N = 30</th>
+<th id="stat_2" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Colon Cancer</strong><br>
+N = 11</th>
+<th id="stat_3" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Breast Cancer + Colon Cancer</strong><br>
+N = 5</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Time to Treatment (days)</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_3"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Mean</td>
+<td class="gt_row gt_center" headers="stat_1">6.2</td>
+<td class="gt_row gt_center" headers="stat_2">31.3</td>
+<td class="gt_row gt_center" headers="stat_3">9.0</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Median</td>
+<td class="gt_row gt_center" headers="stat_1">6.0</td>
+<td class="gt_row gt_center" headers="stat_2">5.0</td>
+<td class="gt_row gt_center" headers="stat_3">8.0</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Min, Max</td>
+<td class="gt_row gt_center" headers="stat_1">-2.0, 21.0</td>
+<td class="gt_row gt_center" headers="stat_2">1.0, 305.0</td>
+<td class="gt_row gt_center" headers="stat_3">8.0, 12.0</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="a-patients-first-line-treatment" class="level2">
+<h2 class="anchored" data-anchor-id="a-patients-first-line-treatment">3) A patient’s first-line treatment</h2>
+</section>
+<section id="regimen-construction-rule-based-30-day-window" class="level2">
+<h2 class="anchored" data-anchor-id="regimen-construction-rule-based-30-day-window">Regimen construction (rule-based, 30-day window)</h2>
+<p><strong>Objective:</strong> Derive regimen “episodes” per subject by grouping treatments initiated close in time.</p>
+<p><strong>Definitions:</strong> - A <em>treatment record</em> represents a drug initiation/start event with a corresponding <code>treatment_start_date</code>. - A regimen is anchored at the first treatment start date in that regimen.</p>
+<p><strong>Algorithm (per subject):</strong><br>
+1. Sort treatment records by <code>treatment_start_date</code> (ascending).<br>
+2. Start <strong>Regimen 1</strong> and set the regimen <strong>anchor date</strong> to the earliest <code>treatment_start_date</code>.<br>
+3. For each subsequent record, assign it to the <strong>current regimen</strong> if: - <code>treatment_start_date - anchor_date &lt;= 30</code> days, <strong>and</strong> - the gap from the immediately prior treatment record is <code>&lt;= 30</code> days.<br>
+4. Start a <strong>new regimen</strong> (reset anchor date) when either condition is met: - <strong>Gap rule:</strong> <code>treatment_start_date - prior_treatment_start_date &gt; 30</code> days, or - <strong>Window rule:</strong> <code>treatment_start_date - anchor_date &gt; 30</code> days.<br>
+5. Summarize each regimen using: - <code>regimen_start</code> = minimum start date; <code>regimen_end</code> = maximum start date, - <code>regimen_drugs</code> = sorted unique drug names concatenated (e.g., <code>A + B</code>).</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb12"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a>treat_regi <span class="ot">&lt;-</span> treat <span class="sc">|&gt;</span> </span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(patient_id, trtdt) <span class="sc">|&gt;</span> </span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(patient_id) <span class="sc">|&gt;</span> </span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>    <span class="at">days_from_prev =</span> <span class="fu">as.numeric</span>(trtdt <span class="sc">-</span> <span class="fu">lag</span>(trtdt)),</span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>    <span class="at">new_regimen_flag =</span> <span class="fu">case_when</span>(</span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>      <span class="fu">is.na</span>(days_from_prev) <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a>      days_from_prev <span class="sc">&gt;</span> <span class="dv">30</span> <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb12-10"><a href="#cb12-10" aria-hidden="true" tabindex="-1"></a>      <span class="cn">TRUE</span> <span class="sc">~</span> <span class="dv">0</span></span>
+<span id="cb12-11"><a href="#cb12-11" aria-hidden="true" tabindex="-1"></a>    ),</span>
+<span id="cb12-12"><a href="#cb12-12" aria-hidden="true" tabindex="-1"></a>    </span>
+<span id="cb12-13"><a href="#cb12-13" aria-hidden="true" tabindex="-1"></a>    <span class="at">regimen_number =</span> <span class="fu">cumsum</span>(new_regimen_flag)</span>
+<span id="cb12-14"><a href="#cb12-14" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">%&gt;%</span></span>
+<span id="cb12-15"><a href="#cb12-15" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb12-16"><a href="#cb12-16" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(patient_id, regimen_number) <span class="sc">%&gt;%</span></span>
+<span id="cb12-17"><a href="#cb12-17" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb12-18"><a href="#cb12-18" aria-hidden="true" tabindex="-1"></a>  <span class="fu">summarise</span>(</span>
+<span id="cb12-19"><a href="#cb12-19" aria-hidden="true" tabindex="-1"></a>    <span class="at">regimen_start =</span> <span class="fu">min</span>(trtdt),</span>
+<span id="cb12-20"><a href="#cb12-20" aria-hidden="true" tabindex="-1"></a>    <span class="at">regimen_end   =</span> <span class="fu">max</span>(trtdt),</span>
+<span id="cb12-21"><a href="#cb12-21" aria-hidden="true" tabindex="-1"></a>    <span class="at">regimen_drug =</span> <span class="fu">paste</span>(<span class="fu">sort</span>(<span class="fu">unique</span>(drug_code)), <span class="at">collapse =</span> <span class="st">" + "</span>),</span>
+<span id="cb12-22"><a href="#cb12-22" aria-hidden="true" tabindex="-1"></a>    <span class="at">.groups =</span> <span class="st">"drop"</span></span>
+<span id="cb12-23"><a href="#cb12-23" aria-hidden="true" tabindex="-1"></a>  )</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>First-line therapy</strong> was defined as the earliest derived regimen episode (regimen_number =1) per subject.</p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb13"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a>treat_regi2 <span class="ot">&lt;-</span> treat_regi <span class="sc">|&gt;</span> </span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">filter</span>(regimen_number<span class="sc">==</span><span class="st">'1'</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(<span class="at">firstline=</span>regimen_drug) <span class="sc">|&gt;</span> </span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(patient_id,regimen_start, firstline)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p><strong>First-line drug regimen(s) within each cancer category (Breast only / Colon only / Both breast + colon).</strong></p>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb14"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>firsline_cat <span class="ot">&lt;-</span>treat_regi2 <span class="sc">|&gt;</span> </span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(diag1, <span class="at">by=</span><span class="st">"patient_id"</span>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb15"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>l <span class="ot">&lt;-</span> firsline_cat <span class="sc">|&gt;</span> </span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(regimen_start) <span class="sc">|&gt;</span> </span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  dplyr<span class="sc">::</span><span class="fu">select</span>(patient_id, regimen_start, diagnosis,firstline)</span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>gtl <span class="ot">&lt;-</span> l <span class="sc">|&gt;</span></span>
+<span id="cb15-6"><a href="#cb15-6" aria-hidden="true" tabindex="-1"></a>  <span class="fu">gt</span>() <span class="sc">|&gt;</span> </span>
+<span id="cb15-7"><a href="#cb15-7" aria-hidden="true" tabindex="-1"></a>  <span class="fu">cols_label</span>(</span>
+<span id="cb15-8"><a href="#cb15-8" aria-hidden="true" tabindex="-1"></a>    <span class="at">patient_id     =</span> <span class="st">"Patient ID"</span>,</span>
+<span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="at">diagnosis      =</span> <span class="st">"Diagnosis"</span>,</span>
+<span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    <span class="at">regimen_start  =</span> <span class="st">"Treatment Start date"</span>,</span>
+<span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a>    <span class="at">firstline      =</span> <span class="st">"First-line Therapy)"</span></span>
+<span id="cb15-12"><a href="#cb15-12" aria-hidden="true" tabindex="-1"></a>  ) <span class="sc">|&gt;</span> </span>
+<span id="cb15-13"><a href="#cb15-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-14"><a href="#cb15-14" aria-hidden="true" tabindex="-1"></a>  <span class="fu">tab_header</span>(</span>
+<span id="cb15-15"><a href="#cb15-15" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="fu">md</span>(<span class="st">"**Listing 2: First-Line Drug Regimens by Cancer Category (Breast Only / Colon Only / Both Breast and Colon)**"</span>)</span>
+<span id="cb15-16"><a href="#cb15-16" aria-hidden="true" tabindex="-1"></a>)</span>
+<span id="cb15-17"><a href="#cb15-17" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-18"><a href="#cb15-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb15-19"><a href="#cb15-19" aria-hidden="true" tabindex="-1"></a>gtl</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="kwvliycdvw" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#kwvliycdvw table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#kwvliycdvw thead, #kwvliycdvw tbody, #kwvliycdvw tfoot, #kwvliycdvw tr, #kwvliycdvw td, #kwvliycdvw th {
+  border-style: none;
+}
+
+#kwvliycdvw p {
+  margin: 0;
+  padding: 0;
+}
+
+#kwvliycdvw .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#kwvliycdvw .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#kwvliycdvw .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#kwvliycdvw .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#kwvliycdvw .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#kwvliycdvw .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#kwvliycdvw .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#kwvliycdvw .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#kwvliycdvw .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#kwvliycdvw .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#kwvliycdvw .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#kwvliycdvw .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#kwvliycdvw .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#kwvliycdvw .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#kwvliycdvw .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kwvliycdvw .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#kwvliycdvw .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#kwvliycdvw .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#kwvliycdvw .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kwvliycdvw .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#kwvliycdvw .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kwvliycdvw .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#kwvliycdvw .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kwvliycdvw .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#kwvliycdvw .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#kwvliycdvw .gt_left {
+  text-align: left;
+}
+
+#kwvliycdvw .gt_center {
+  text-align: center;
+}
+
+#kwvliycdvw .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#kwvliycdvw .gt_font_normal {
+  font-weight: normal;
+}
+
+#kwvliycdvw .gt_font_bold {
+  font-weight: bold;
+}
+
+#kwvliycdvw .gt_font_italic {
+  font-style: italic;
+}
+
+#kwvliycdvw .gt_super {
+  font-size: 65%;
+}
+
+#kwvliycdvw .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#kwvliycdvw .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#kwvliycdvw .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#kwvliycdvw .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#kwvliycdvw .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#kwvliycdvw .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#kwvliycdvw .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#kwvliycdvw .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#kwvliycdvw div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<thead>
+<tr class="gt_heading header">
+<td colspan="4" class="gt_heading gt_title gt_font_normal gt_bottom_border"><strong>Listing 2: First-Line Drug Regimens by Cancer Category (Breast Only / Colon Only / Both Breast and Colon)</strong></td>
+</tr>
+<tr class="gt_col_headings even">
+<th id="patient_id" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Patient ID</th>
+<th id="regimen_start" class="gt_col_heading gt_columns_bottom_border gt_right" data-quarto-table-cell-role="th" scope="col">Treatment Start date</th>
+<th id="diagnosis" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">Diagnosis</th>
+<th id="firstline" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col">First-line Therapy)</th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2720</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-01-20</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2238</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-01-21</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2120</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-01-23</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2038</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-01-24</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2475</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-02-17</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2175</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-02-21</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2407</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-06-19</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2607</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-07-03</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2425</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-12-19</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3025</td>
+<td class="gt_row gt_right" headers="regimen_start">2010-12-21</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2762</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-01-10</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2462</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-01-11</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2770</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-04-22</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2735</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-04-23</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">2763</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-04-23</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3095</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-07-13</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3070</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-07-25</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">D</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3449</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-09-13</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3395</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-10-18</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">D</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">3757</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-10-22</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3749</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-12-18</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">D</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">2634</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-12-20</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">3948</td>
+<td class="gt_row gt_right" headers="regimen_start">2011-12-22</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">4057</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-01-25</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">D</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">4354</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-02-09</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">4374</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-03-25</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">4692</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-04-30</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">5259</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-05-17</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">5657</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-06-12</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6281</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-08-16</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6321</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-09-10</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6837</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-10-25</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B + C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6840</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-11-20</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">B + C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6889</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-11-22</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">6922</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-11-22</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">6877</td>
+<td class="gt_row gt_right" headers="regimen_start">2012-12-03</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">7230</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-01-09</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer + Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">7937</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-01-12</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">7796</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-01-21</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">7242</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-01-23</td>
+<td class="gt_row gt_left" headers="diagnosis">Colon Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">7976</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-03-11</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">8480</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-05-22</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">8827</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-07-18</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">8615</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-07-24</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_right" headers="patient_id">9489</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-08-25</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">C</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_right" headers="patient_id">9331</td>
+<td class="gt_row gt_right" headers="regimen_start">2013-08-29</td>
+<td class="gt_row gt_left" headers="diagnosis">Breast Cancer</td>
+<td class="gt_row gt_left" headers="firstline">A + B + C</td>
+</tr>
+</tbody>
+</table>
+
+</div>
+</div>
+</div>
+</section>
+<section id="baseline-characteristics-by-first-cancer-diagnosis-table" class="level2">
+<h2 class="anchored" data-anchor-id="baseline-characteristics-by-first-cancer-diagnosis-table">4) Baseline characteristics by first cancer diagnosis Table</h2>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb16"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="co">#------------------------------------------------------------</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Derive FIRST (earliest) diagnosis per patient</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="co">#------------------------------------------------------------</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="co"># - Order diagnosis records within each patient by diagnosis date</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="co"># - Keep the earliest record (slice(1)) → one row per patient</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-7"><a href="#cb16-7" aria-hidden="true" tabindex="-1"></a>diagfirst <span class="ot">&lt;-</span> diag <span class="sc">|&gt;</span>  </span>
+<span id="cb16-8"><a href="#cb16-8" aria-hidden="true" tabindex="-1"></a>  <span class="fu">arrange</span>(patient_id, diagnosis_date) <span class="sc">|&gt;</span> </span>
+<span id="cb16-9"><a href="#cb16-9" aria-hidden="true" tabindex="-1"></a>  <span class="fu">group_by</span>(patient_id) <span class="sc">|&gt;</span> </span>
+<span id="cb16-10"><a href="#cb16-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">slice</span>(<span class="dv">1</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb16-11"><a href="#cb16-11" aria-hidden="true" tabindex="-1"></a>  <span class="fu">ungroup</span>()</span>
+<span id="cb16-12"><a href="#cb16-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-13"><a href="#cb16-13" aria-hidden="true" tabindex="-1"></a><span class="co">#------------------------------------------------------------</span></span>
+<span id="cb16-14"><a href="#cb16-14" aria-hidden="true" tabindex="-1"></a><span class="co"># Merge demographics + first diagnosis, then derive age at diagnosis</span></span>
+<span id="cb16-15"><a href="#cb16-15" aria-hidden="true" tabindex="-1"></a><span class="co">#------------------------------------------------------------</span></span>
+<span id="cb16-16"><a href="#cb16-16" aria-hidden="true" tabindex="-1"></a><span class="co"># - Left join keeps all patients from demo (even if diagnosis is missing)</span></span>
+<span id="cb16-17"><a href="#cb16-17" aria-hidden="true" tabindex="-1"></a><span class="co"># - Convert dates to Date class for proper date arithmetic</span></span>
+<span id="cb16-18"><a href="#cb16-18" aria-hidden="true" tabindex="-1"></a><span class="co"># - Age is calculated in years using 365.25 (leap-year adjusted) and truncated to an integer</span></span>
+<span id="cb16-19"><a href="#cb16-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-20"><a href="#cb16-20" aria-hidden="true" tabindex="-1"></a>demodiag <span class="ot">&lt;-</span> demo <span class="sc">|&gt;</span> </span>
+<span id="cb16-21"><a href="#cb16-21" aria-hidden="true" tabindex="-1"></a>  <span class="fu">left_join</span>(diagfirst, <span class="at">by =</span> <span class="st">"patient_id"</span>) <span class="sc">|&gt;</span> </span>
+<span id="cb16-22"><a href="#cb16-22" aria-hidden="true" tabindex="-1"></a>  <span class="fu">mutate</span>(</span>
+<span id="cb16-23"><a href="#cb16-23" aria-hidden="true" tabindex="-1"></a>    <span class="at">diagdt     =</span> <span class="fu">as.Date</span>(diagdt),</span>
+<span id="cb16-24"><a href="#cb16-24" aria-hidden="true" tabindex="-1"></a>    <span class="at">birth_date =</span> <span class="fu">as.Date</span>(birth_date),</span>
+<span id="cb16-25"><a href="#cb16-25" aria-hidden="true" tabindex="-1"></a>    <span class="at">age        =</span> <span class="fu">as.integer</span>((diagdt <span class="sc">-</span> birth_date) <span class="sc">/</span> <span class="fl">365.25</span>)</span>
+<span id="cb16-26"><a href="#cb16-26" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb16-27"><a href="#cb16-27" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb16-28"><a href="#cb16-28" aria-hidden="true" tabindex="-1"></a><span class="co"># demodiag</span></span>
+<span id="cb16-29"><a href="#cb16-29" aria-hidden="true" tabindex="-1"></a><span class="co"># diagfirst</span></span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<div class="cell">
+<div class="code-copy-outer-scaffold"><div class="sourceCode cell-code" id="cb17"><pre class="sourceCode r code-with-copy"><code class="sourceCode r"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a>tlf_baseline_gts <span class="ot">&lt;-</span> <span class="cf">function</span>(</span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  demodiag,</span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">title =</span> <span class="st">"Table 3. Baseline characteristics by first cancer diagnosis"</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a>) {</span>
+<span id="cb17-5"><a href="#cb17-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-6"><a href="#cb17-6" aria-hidden="true" tabindex="-1"></a>  <span class="co"># -------------------------------------------------------------------------</span></span>
+<span id="cb17-7"><a href="#cb17-7" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Purpose:</span></span>
+<span id="cb17-8"><a href="#cb17-8" aria-hidden="true" tabindex="-1"></a>  <span class="co">#   Create a baseline characteristics table (Table 3) stratified by first</span></span>
+<span id="cb17-9"><a href="#cb17-9" aria-hidden="true" tabindex="-1"></a>  <span class="co">#   cancer diagnosis using gtsummary::tbl_summary().</span></span>
+<span id="cb17-10"><a href="#cb17-10" aria-hidden="true" tabindex="-1"></a>  <span class="co">#</span></span>
+<span id="cb17-11"><a href="#cb17-11" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Inputs:</span></span>
+<span id="cb17-12"><a href="#cb17-12" aria-hidden="true" tabindex="-1"></a>  <span class="co">#   demodiag: patient-level dataset containing diagnosis and baseline vars:</span></span>
+<span id="cb17-13"><a href="#cb17-13" aria-hidden="true" tabindex="-1"></a>  <span class="co">#     - diagnosis, age, birth_sex, stage_dx, region</span></span>
+<span id="cb17-14"><a href="#cb17-14" aria-hidden="true" tabindex="-1"></a>  <span class="co">#   title: table caption shown above the output table.</span></span>
+<span id="cb17-15"><a href="#cb17-15" aria-hidden="true" tabindex="-1"></a>  <span class="co">#</span></span>
+<span id="cb17-16"><a href="#cb17-16" aria-hidden="true" tabindex="-1"></a>  <span class="co"># Output:</span></span>
+<span id="cb17-17"><a href="#cb17-17" aria-hidden="true" tabindex="-1"></a>  <span class="co">#   Returns a gtsummary table object.</span></span>
+<span id="cb17-18"><a href="#cb17-18" aria-hidden="true" tabindex="-1"></a>  <span class="co"># -------------------------------------------------------------------------  </span></span>
+<span id="cb17-19"><a href="#cb17-19" aria-hidden="true" tabindex="-1"></a>  </span>
+<span id="cb17-20"><a href="#cb17-20" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ---- 1) Prepare analysis dataset ----</span></span>
+<span id="cb17-21"><a href="#cb17-21" aria-hidden="true" tabindex="-1"></a>  dat <span class="ot">&lt;-</span> demodiag <span class="sc">%&gt;%</span></span>
+<span id="cb17-22"><a href="#cb17-22" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">mutate</span>(</span>
+<span id="cb17-23"><a href="#cb17-23" aria-hidden="true" tabindex="-1"></a>      <span class="at">diagnosis  =</span> <span class="fu">factor</span>(diagnosis, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Breast Cancer"</span>, <span class="st">"Colon Cancer"</span>)),</span>
+<span id="cb17-24"><a href="#cb17-24" aria-hidden="true" tabindex="-1"></a>      <span class="at">birth_sex  =</span> <span class="fu">factor</span>(birth_sex, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"F"</span>, <span class="st">"M"</span>)),</span>
+<span id="cb17-25"><a href="#cb17-25" aria-hidden="true" tabindex="-1"></a>      <span class="at">stage_dx   =</span> <span class="fu">factor</span>(stage_dx, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"I"</span>, <span class="st">"II"</span>, <span class="st">"III"</span>, <span class="st">"IV"</span>)),</span>
+<span id="cb17-26"><a href="#cb17-26" aria-hidden="true" tabindex="-1"></a>      <span class="at">region     =</span> <span class="fu">factor</span>(region, <span class="at">levels =</span> <span class="fu">c</span>(<span class="st">"Mid-west"</span>, <span class="st">"Northeast"</span>, <span class="st">"South"</span>, <span class="st">"West"</span>))</span>
+<span id="cb17-27"><a href="#cb17-27" aria-hidden="true" tabindex="-1"></a>    )</span>
+<span id="cb17-28"><a href="#cb17-28" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-29"><a href="#cb17-29" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ---- 2) Continuous2 statistics block ----</span></span>
+<span id="cb17-30"><a href="#cb17-30" aria-hidden="true" tabindex="-1"></a>  cont2 <span class="ot">&lt;-</span> <span class="fu">c</span>(</span>
+<span id="cb17-31"><a href="#cb17-31" aria-hidden="true" tabindex="-1"></a>    <span class="st">"n (missing)"</span> <span class="ot">=</span> <span class="st">"{N_nonmiss} ({N_miss})"</span>,</span>
+<span id="cb17-32"><a href="#cb17-32" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Mean (SD)"</span>   <span class="ot">=</span> <span class="st">"{mean} ({sd})"</span>,</span>
+<span id="cb17-33"><a href="#cb17-33" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Median"</span>      <span class="ot">=</span> <span class="st">"{median}"</span>,</span>
+<span id="cb17-34"><a href="#cb17-34" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Q1, Q3"</span>      <span class="ot">=</span> <span class="st">"{p25}, {p75}"</span>,</span>
+<span id="cb17-35"><a href="#cb17-35" aria-hidden="true" tabindex="-1"></a>    <span class="st">"Min, Max"</span>    <span class="ot">=</span> <span class="st">"{min}, {max}"</span></span>
+<span id="cb17-36"><a href="#cb17-36" aria-hidden="true" tabindex="-1"></a>  )</span>
+<span id="cb17-37"><a href="#cb17-37" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-38"><a href="#cb17-38" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ---- 3) gtsummary table ----</span></span>
+<span id="cb17-39"><a href="#cb17-39" aria-hidden="true" tabindex="-1"></a>  tbl <span class="ot">&lt;-</span> dat <span class="sc">%&gt;%</span></span>
+<span id="cb17-40"><a href="#cb17-40" aria-hidden="true" tabindex="-1"></a>    dplyr<span class="sc">::</span><span class="fu">select</span>(diagnosis, age, birth_sex, stage_dx, region) <span class="sc">%&gt;%</span></span>
+<span id="cb17-41"><a href="#cb17-41" aria-hidden="true" tabindex="-1"></a>    gtsummary<span class="sc">::</span><span class="fu">tbl_summary</span>(</span>
+<span id="cb17-42"><a href="#cb17-42" aria-hidden="true" tabindex="-1"></a>      <span class="at">by =</span> diagnosis,</span>
+<span id="cb17-43"><a href="#cb17-43" aria-hidden="true" tabindex="-1"></a>      <span class="at">type =</span> gtsummary<span class="sc">::</span><span class="fu">all_continuous</span>() <span class="sc">~</span> <span class="st">"continuous2"</span>,</span>
+<span id="cb17-44"><a href="#cb17-44" aria-hidden="true" tabindex="-1"></a>      <span class="at">statistic =</span> <span class="fu">list</span>(</span>
+<span id="cb17-45"><a href="#cb17-45" aria-hidden="true" tabindex="-1"></a>        gtsummary<span class="sc">::</span><span class="fu">all_categorical</span>() <span class="sc">~</span> <span class="st">"{n} ({p}%)"</span>,</span>
+<span id="cb17-46"><a href="#cb17-46" aria-hidden="true" tabindex="-1"></a>        gtsummary<span class="sc">::</span><span class="fu">all_continuous2</span>() <span class="sc">~</span> cont2</span>
+<span id="cb17-47"><a href="#cb17-47" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb17-48"><a href="#cb17-48" aria-hidden="true" tabindex="-1"></a>      <span class="at">digits =</span> gtsummary<span class="sc">::</span><span class="fu">all_continuous2</span>() <span class="sc">~</span> <span class="dv">1</span>,</span>
+<span id="cb17-49"><a href="#cb17-49" aria-hidden="true" tabindex="-1"></a>      <span class="at">label =</span> <span class="fu">list</span>(</span>
+<span id="cb17-50"><a href="#cb17-50" aria-hidden="true" tabindex="-1"></a>        age       <span class="sc">~</span> <span class="st">"Age (years)"</span>,</span>
+<span id="cb17-51"><a href="#cb17-51" aria-hidden="true" tabindex="-1"></a>        birth_sex <span class="sc">~</span> <span class="st">"Sex, n (%)"</span>,</span>
+<span id="cb17-52"><a href="#cb17-52" aria-hidden="true" tabindex="-1"></a>        region    <span class="sc">~</span> <span class="st">"Region, n (%)"</span>,</span>
+<span id="cb17-53"><a href="#cb17-53" aria-hidden="true" tabindex="-1"></a>        stage_dx  <span class="sc">~</span> <span class="st">"Stage, n (%)"</span></span>
+<span id="cb17-54"><a href="#cb17-54" aria-hidden="true" tabindex="-1"></a>      ),</span>
+<span id="cb17-55"><a href="#cb17-55" aria-hidden="true" tabindex="-1"></a>      <span class="at">missing =</span> <span class="st">"ifany"</span>,</span>
+<span id="cb17-56"><a href="#cb17-56" aria-hidden="true" tabindex="-1"></a>      <span class="at">missing_text =</span> <span class="st">"Missing"</span></span>
+<span id="cb17-57"><a href="#cb17-57" aria-hidden="true" tabindex="-1"></a>    ) <span class="sc">%&gt;%</span></span>
+<span id="cb17-58"><a href="#cb17-58" aria-hidden="true" tabindex="-1"></a>    gtsummary<span class="sc">::</span><span class="fu">modify_caption</span>(<span class="fu">paste0</span>(<span class="st">"**"</span>, title, <span class="st">"**"</span>))</span>
+<span id="cb17-59"><a href="#cb17-59" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-60"><a href="#cb17-60" aria-hidden="true" tabindex="-1"></a>  <span class="co"># ---- 4) Return ----</span></span>
+<span id="cb17-61"><a href="#cb17-61" aria-hidden="true" tabindex="-1"></a>  tbl</span>
+<span id="cb17-62"><a href="#cb17-62" aria-hidden="true" tabindex="-1"></a>}</span>
+<span id="cb17-63"><a href="#cb17-63" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb17-64"><a href="#cb17-64" aria-hidden="true" tabindex="-1"></a><span class="co"># Run:</span></span>
+<span id="cb17-65"><a href="#cb17-65" aria-hidden="true" tabindex="-1"></a><span class="fu">tlf_baseline_gts</span>(demodiag)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="cell-output-display">
+<div id="mluanvuxhc" style="padding-left:0px;padding-right:0px;padding-top:10px;padding-bottom:10px;overflow-x:auto;overflow-y:auto;width:auto;height:auto;">
+<style>#mluanvuxhc table {
+  font-family: system-ui, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+#mluanvuxhc thead, #mluanvuxhc tbody, #mluanvuxhc tfoot, #mluanvuxhc tr, #mluanvuxhc td, #mluanvuxhc th {
+  border-style: none;
+}
+
+#mluanvuxhc p {
+  margin: 0;
+  padding: 0;
+}
+
+#mluanvuxhc .gt_table {
+  display: table;
+  border-collapse: collapse;
+  line-height: normal;
+  margin-left: auto;
+  margin-right: auto;
+  color: #333333;
+  font-size: 16px;
+  font-weight: normal;
+  font-style: normal;
+  background-color: #FFFFFF;
+  width: auto;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #A8A8A8;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #A8A8A8;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_caption {
+  padding-top: 4px;
+  padding-bottom: 4px;
+}
+
+#mluanvuxhc .gt_title {
+  color: #333333;
+  font-size: 125%;
+  font-weight: initial;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-color: #FFFFFF;
+  border-bottom-width: 0;
+}
+
+#mluanvuxhc .gt_subtitle {
+  color: #333333;
+  font-size: 85%;
+  font-weight: initial;
+  padding-top: 3px;
+  padding-bottom: 5px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-color: #FFFFFF;
+  border-top-width: 0;
+}
+
+#mluanvuxhc .gt_heading {
+  background-color: #FFFFFF;
+  text-align: center;
+  border-bottom-color: #FFFFFF;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_bottom_border {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_col_headings {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_col_heading {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 6px;
+  padding-left: 5px;
+  padding-right: 5px;
+  overflow-x: hidden;
+}
+
+#mluanvuxhc .gt_column_spanner_outer {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: normal;
+  text-transform: inherit;
+  padding-top: 0;
+  padding-bottom: 0;
+  padding-left: 4px;
+  padding-right: 4px;
+}
+
+#mluanvuxhc .gt_column_spanner_outer:first-child {
+  padding-left: 0;
+}
+
+#mluanvuxhc .gt_column_spanner_outer:last-child {
+  padding-right: 0;
+}
+
+#mluanvuxhc .gt_column_spanner {
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: bottom;
+  padding-top: 5px;
+  padding-bottom: 5px;
+  overflow-x: hidden;
+  display: inline-block;
+  width: 100%;
+}
+
+#mluanvuxhc .gt_spanner_row {
+  border-bottom-style: hidden;
+}
+
+#mluanvuxhc .gt_group_heading {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  text-align: left;
+}
+
+#mluanvuxhc .gt_empty_group_heading {
+  padding: 0.5px;
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  vertical-align: middle;
+}
+
+#mluanvuxhc .gt_from_md > :first-child {
+  margin-top: 0;
+}
+
+#mluanvuxhc .gt_from_md > :last-child {
+  margin-bottom: 0;
+}
+
+#mluanvuxhc .gt_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  margin: 10px;
+  border-top-style: solid;
+  border-top-width: 1px;
+  border-top-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 1px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 1px;
+  border-right-color: #D3D3D3;
+  vertical-align: middle;
+  overflow-x: hidden;
+}
+
+#mluanvuxhc .gt_stub {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mluanvuxhc .gt_stub_row_group {
+  color: #333333;
+  background-color: #FFFFFF;
+  font-size: 100%;
+  font-weight: initial;
+  text-transform: inherit;
+  border-right-style: solid;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+  padding-left: 5px;
+  padding-right: 5px;
+  vertical-align: top;
+}
+
+#mluanvuxhc .gt_row_group_first td {
+  border-top-width: 2px;
+}
+
+#mluanvuxhc .gt_row_group_first th {
+  border-top-width: 2px;
+}
+
+#mluanvuxhc .gt_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mluanvuxhc .gt_first_summary_row {
+  border-top-style: solid;
+  border-top-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_first_summary_row.thick {
+  border-top-width: 2px;
+}
+
+#mluanvuxhc .gt_last_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_grand_summary_row {
+  color: #333333;
+  background-color: #FFFFFF;
+  text-transform: inherit;
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mluanvuxhc .gt_first_grand_summary_row {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-top-style: double;
+  border-top-width: 6px;
+  border-top-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_last_grand_summary_row_top {
+  padding-top: 8px;
+  padding-bottom: 8px;
+  padding-left: 5px;
+  padding-right: 5px;
+  border-bottom-style: double;
+  border-bottom-width: 6px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_striped {
+  background-color: rgba(128, 128, 128, 0.05);
+}
+
+#mluanvuxhc .gt_table_body {
+  border-top-style: solid;
+  border-top-width: 2px;
+  border-top-color: #D3D3D3;
+  border-bottom-style: solid;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_footnotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_footnote {
+  margin: 0px;
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mluanvuxhc .gt_sourcenotes {
+  color: #333333;
+  background-color: #FFFFFF;
+  border-bottom-style: none;
+  border-bottom-width: 2px;
+  border-bottom-color: #D3D3D3;
+  border-left-style: none;
+  border-left-width: 2px;
+  border-left-color: #D3D3D3;
+  border-right-style: none;
+  border-right-width: 2px;
+  border-right-color: #D3D3D3;
+}
+
+#mluanvuxhc .gt_sourcenote {
+  font-size: 90%;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+#mluanvuxhc .gt_left {
+  text-align: left;
+}
+
+#mluanvuxhc .gt_center {
+  text-align: center;
+}
+
+#mluanvuxhc .gt_right {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+#mluanvuxhc .gt_font_normal {
+  font-weight: normal;
+}
+
+#mluanvuxhc .gt_font_bold {
+  font-weight: bold;
+}
+
+#mluanvuxhc .gt_font_italic {
+  font-style: italic;
+}
+
+#mluanvuxhc .gt_super {
+  font-size: 65%;
+}
+
+#mluanvuxhc .gt_footnote_marks {
+  font-size: 75%;
+  vertical-align: 0.4em;
+  position: initial;
+}
+
+#mluanvuxhc .gt_asterisk {
+  font-size: 100%;
+  vertical-align: 0;
+}
+
+#mluanvuxhc .gt_indent_1 {
+  text-indent: 5px;
+}
+
+#mluanvuxhc .gt_indent_2 {
+  text-indent: 10px;
+}
+
+#mluanvuxhc .gt_indent_3 {
+  text-indent: 15px;
+}
+
+#mluanvuxhc .gt_indent_4 {
+  text-indent: 20px;
+}
+
+#mluanvuxhc .gt_indent_5 {
+  text-indent: 25px;
+}
+
+#mluanvuxhc .katex-display {
+  display: inline-flex !important;
+  margin-bottom: 0.75em !important;
+}
+
+#mluanvuxhc div.Reactable > div.rt-table > div.rt-thead > div.rt-tr.rt-tr-group-header > div.rt-th-group:after {
+  height: 0px !important;
+}
+</style>
+
+<table class="gt_table caption-top table table-sm table-striped small" data-quarto-bootstrap="false">
+<caption><strong>Table 3. Baseline characteristics by first cancer diagnosis</strong></caption>
+<colgroup>
+<col style="width: 33%">
+<col style="width: 33%">
+<col style="width: 33%">
+</colgroup>
+<thead>
+<tr class="gt_col_headings header">
+<th id="label" class="gt_col_heading gt_columns_bottom_border gt_left" data-quarto-table-cell-role="th" scope="col"><strong>Characteristic</strong></th>
+<th id="stat_1" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Breast Cancer</strong><br>
+N = 32<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+<th id="stat_2" class="gt_col_heading gt_columns_bottom_border gt_center" data-quarto-table-cell-role="th" scope="col"><strong>Colon Cancer</strong><br>
+N = 15<span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span></th>
+</tr>
+</thead>
+<tbody class="gt_table_body">
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Age (years)</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;N Non-missing (N Missing)</td>
+<td class="gt_row gt_center" headers="stat_1">32.0 (0.0)</td>
+<td class="gt_row gt_center" headers="stat_2">15.0 (0.0)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Mean (SD)</td>
+<td class="gt_row gt_center" headers="stat_1">54.9 (16.5)</td>
+<td class="gt_row gt_center" headers="stat_2">59.4 (19.1)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Median</td>
+<td class="gt_row gt_center" headers="stat_1">58.0</td>
+<td class="gt_row gt_center" headers="stat_2">58.0</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Q1, Q3</td>
+<td class="gt_row gt_center" headers="stat_1">47.0, 65.5</td>
+<td class="gt_row gt_center" headers="stat_2">41.0, 76.0</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Min, Max</td>
+<td class="gt_row gt_center" headers="stat_1">18.0, 76.0</td>
+<td class="gt_row gt_center" headers="stat_2">33.0, 90.0</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Sex, n (%)</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;F</td>
+<td class="gt_row gt_center" headers="stat_1">27 (84%)</td>
+<td class="gt_row gt_center" headers="stat_2">10 (67%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;M</td>
+<td class="gt_row gt_center" headers="stat_1">5 (16%)</td>
+<td class="gt_row gt_center" headers="stat_2">5 (33%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">Stage, n (%)</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;I</td>
+<td class="gt_row gt_center" headers="stat_1">7 (22%)</td>
+<td class="gt_row gt_center" headers="stat_2">2 (13%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;II</td>
+<td class="gt_row gt_center" headers="stat_1">12 (38%)</td>
+<td class="gt_row gt_center" headers="stat_2">4 (27%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;III</td>
+<td class="gt_row gt_center" headers="stat_1">9 (28%)</td>
+<td class="gt_row gt_center" headers="stat_2">2 (13%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;IV</td>
+<td class="gt_row gt_center" headers="stat_1">4 (13%)</td>
+<td class="gt_row gt_center" headers="stat_2">7 (47%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">Region, n (%)</td>
+<td class="gt_row gt_center" headers="stat_1"><br>
+</td>
+<td class="gt_row gt_center" headers="stat_2"><br>
+</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Mid-west</td>
+<td class="gt_row gt_center" headers="stat_1">12 (38%)</td>
+<td class="gt_row gt_center" headers="stat_2">1 (6.7%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;Northeast</td>
+<td class="gt_row gt_center" headers="stat_1">8 (25%)</td>
+<td class="gt_row gt_center" headers="stat_2">5 (33%)</td>
+</tr>
+<tr class="even">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;South</td>
+<td class="gt_row gt_center" headers="stat_1">7 (22%)</td>
+<td class="gt_row gt_center" headers="stat_2">6 (40%)</td>
+</tr>
+<tr class="odd">
+<td class="gt_row gt_left" headers="label">&nbsp;&nbsp;&nbsp;&nbsp;West</td>
+<td class="gt_row gt_center" headers="stat_1">5 (16%)</td>
+<td class="gt_row gt_center" headers="stat_2">3 (20%)</td>
+</tr>
+</tbody><tfoot>
+<tr class="gt_footnotes odd">
+<td colspan="3" class="gt_footnote"><span class="gt_footnote_marks" style="white-space:nowrap;font-style:italic;font-weight:normal;line-height:0;"><sup>1</sup></span> n (%)</td>
+</tr>
+</tfoot>
+
+</table>
+
+</div>
+</div>
+</div>
+
+
+</section>
+
+</main> <!-- /main -->
+<script id="quarto-html-after-body" type="application/javascript">
+  window.document.addEventListener("DOMContentLoaded", function (event) {
+    const icon = "";
+    const anchorJS = new window.AnchorJS();
+    anchorJS.options = {
+      placement: 'right',
+      icon: icon
+    };
+    anchorJS.add('.anchored');
+    const isCodeAnnotation = (el) => {
+      for (const clz of el.classList) {
+        if (clz.startsWith('code-annotation-')) {                     
+          return true;
+        }
+      }
+      return false;
+    }
+    const onCopySuccess = function(e) {
+      // button target
+      const button = e.trigger;
+      // don't keep focus
+      button.blur();
+      // flash "checked"
+      button.classList.add('code-copy-button-checked');
+      var currentTitle = button.getAttribute("title");
+      button.setAttribute("title", "Copied!");
+      let tooltip;
+      if (window.bootstrap) {
+        button.setAttribute("data-bs-toggle", "tooltip");
+        button.setAttribute("data-bs-placement", "left");
+        button.setAttribute("data-bs-title", "Copied!");
+        tooltip = new bootstrap.Tooltip(button, 
+          { trigger: "manual", 
+            customClass: "code-copy-button-tooltip",
+            offset: [0, -8]});
+        tooltip.show();    
+      }
+      setTimeout(function() {
+        if (tooltip) {
+          tooltip.hide();
+          button.removeAttribute("data-bs-title");
+          button.removeAttribute("data-bs-toggle");
+          button.removeAttribute("data-bs-placement");
+        }
+        button.setAttribute("title", currentTitle);
+        button.classList.remove('code-copy-button-checked');
+      }, 1000);
+      // clear code selection
+      e.clearSelection();
+    }
+    const getTextToCopy = function(trigger) {
+      const outerScaffold = trigger.parentElement.cloneNode(true);
+      const codeEl = outerScaffold.querySelector('code');
+      for (const childEl of codeEl.children) {
+        if (isCodeAnnotation(childEl)) {
+          childEl.remove();
+        }
+      }
+      return codeEl.innerText;
+    }
+    const clipboard = new window.ClipboardJS('.code-copy-button:not([data-in-quarto-modal])', {
+      text: getTextToCopy
+    });
+    clipboard.on('success', onCopySuccess);
+    if (window.document.getElementById('quarto-embedded-source-code-modal')) {
+      const clipboardModal = new window.ClipboardJS('.code-copy-button[data-in-quarto-modal]', {
+        text: getTextToCopy,
+        container: window.document.getElementById('quarto-embedded-source-code-modal')
+      });
+      clipboardModal.on('success', onCopySuccess);
+    }
+      var localhostRegex = new RegExp(/^(?:http|https):\/\/localhost\:?[0-9]*\//);
+      var mailtoRegex = new RegExp(/^mailto:/);
+        var filterRegex = new RegExp('/' + window.location.host + '/');
+      var isInternal = (href) => {
+          return filterRegex.test(href) || localhostRegex.test(href) || mailtoRegex.test(href);
+      }
+      // Inspect non-navigation links and adorn them if external
+     var links = window.document.querySelectorAll('a[href]:not(.nav-link):not(.navbar-brand):not(.toc-action):not(.sidebar-link):not(.sidebar-item-toggle):not(.pagination-link):not(.no-external):not([aria-hidden]):not(.dropdown-item):not(.quarto-navigation-tool):not(.about-link)');
+      for (var i=0; i<links.length; i++) {
+        const link = links[i];
+        if (!isInternal(link.href)) {
+          // undo the damage that might have been done by quarto-nav.js in the case of
+          // links that we want to consider external
+          if (link.dataset.originalHref !== undefined) {
+            link.href = link.dataset.originalHref;
+          }
+        }
+      }
+    function tippyHover(el, contentFn, onTriggerFn, onUntriggerFn) {
+      const config = {
+        allowHTML: true,
+        maxWidth: 500,
+        delay: 100,
+        arrow: false,
+        appendTo: function(el) {
+            return el.parentElement;
+        },
+        interactive: true,
+        interactiveBorder: 10,
+        theme: 'quarto',
+        placement: 'bottom-start',
+      };
+      if (contentFn) {
+        config.content = contentFn;
+      }
+      if (onTriggerFn) {
+        config.onTrigger = onTriggerFn;
+      }
+      if (onUntriggerFn) {
+        config.onUntrigger = onUntriggerFn;
+      }
+      window.tippy(el, config); 
+    }
+    const noterefs = window.document.querySelectorAll('a[role="doc-noteref"]');
+    for (var i=0; i<noterefs.length; i++) {
+      const ref = noterefs[i];
+      tippyHover(ref, function() {
+        // use id or data attribute instead here
+        let href = ref.getAttribute('data-footnote-href') || ref.getAttribute('href');
+        try { href = new URL(href).hash; } catch {}
+        const id = href.replace(/^#\/?/, "");
+        const note = window.document.getElementById(id);
+        if (note) {
+          return note.innerHTML;
+        } else {
+          return "";
+        }
+      });
+    }
+    const xrefs = window.document.querySelectorAll('a.quarto-xref');
+    const processXRef = (id, note) => {
+      // Strip column container classes
+      const stripColumnClz = (el) => {
+        el.classList.remove("page-full", "page-columns");
+        if (el.children) {
+          for (const child of el.children) {
+            stripColumnClz(child);
+          }
+        }
+      }
+      stripColumnClz(note)
+      if (id === null || id.startsWith('sec-')) {
+        // Special case sections, only their first couple elements
+        const container = document.createElement("div");
+        if (note.children && note.children.length > 2) {
+          container.appendChild(note.children[0].cloneNode(true));
+          for (let i = 1; i < note.children.length; i++) {
+            const child = note.children[i];
+            if (child.tagName === "P" && child.innerText === "") {
+              continue;
+            } else {
+              container.appendChild(child.cloneNode(true));
+              break;
+            }
+          }
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(container);
+          }
+          return container.innerHTML
+        } else {
+          if (window.Quarto?.typesetMath) {
+            window.Quarto.typesetMath(note);
+          }
+          return note.innerHTML;
+        }
+      } else {
+        // Remove any anchor links if they are present
+        const anchorLink = note.querySelector('a.anchorjs-link');
+        if (anchorLink) {
+          anchorLink.remove();
+        }
+        if (window.Quarto?.typesetMath) {
+          window.Quarto.typesetMath(note);
+        }
+        if (note.classList.contains("callout")) {
+          return note.outerHTML;
+        } else {
+          return note.innerHTML;
+        }
+      }
+    }
+    for (var i=0; i<xrefs.length; i++) {
+      const xref = xrefs[i];
+      tippyHover(xref, undefined, function(instance) {
+        instance.disable();
+        let url = xref.getAttribute('href');
+        let hash = undefined; 
+        if (url.startsWith('#')) {
+          hash = url;
+        } else {
+          try { hash = new URL(url).hash; } catch {}
+        }
+        if (hash) {
+          const id = hash.replace(/^#\/?/, "");
+          const note = window.document.getElementById(id);
+          if (note !== null) {
+            try {
+              const html = processXRef(id, note.cloneNode(true));
+              instance.setContent(html);
+            } finally {
+              instance.enable();
+              instance.show();
+            }
+          } else {
+            // See if we can fetch this
+            fetch(url.split('#')[0])
+            .then(res => res.text())
+            .then(html => {
+              const parser = new DOMParser();
+              const htmlDoc = parser.parseFromString(html, "text/html");
+              const note = htmlDoc.getElementById(id);
+              if (note !== null) {
+                const html = processXRef(id, note);
+                instance.setContent(html);
+              } 
+            }).finally(() => {
+              instance.enable();
+              instance.show();
+            });
+          }
+        } else {
+          // See if we can fetch a full url (with no hash to target)
+          // This is a special case and we should probably do some content thinning / targeting
+          fetch(url)
+          .then(res => res.text())
+          .then(html => {
+            const parser = new DOMParser();
+            const htmlDoc = parser.parseFromString(html, "text/html");
+            const note = htmlDoc.querySelector('main.content');
+            if (note !== null) {
+              // This should only happen for chapter cross references
+              // (since there is no id in the URL)
+              // remove the first header
+              if (note.children.length > 0 && note.children[0].tagName === "HEADER") {
+                note.children[0].remove();
+              }
+              const html = processXRef(null, note);
+              instance.setContent(html);
+            } 
+          }).finally(() => {
+            instance.enable();
+            instance.show();
+          });
+        }
+      }, function(instance) {
+      });
+    }
+        let selectedAnnoteEl;
+        const selectorForAnnotation = ( cell, annotation) => {
+          let cellAttr = 'data-code-cell="' + cell + '"';
+          let lineAttr = 'data-code-annotation="' +  annotation + '"';
+          const selector = 'span[' + cellAttr + '][' + lineAttr + ']';
+          return selector;
+        }
+        const selectCodeLines = (annoteEl) => {
+          const doc = window.document;
+          const targetCell = annoteEl.getAttribute("data-target-cell");
+          const targetAnnotation = annoteEl.getAttribute("data-target-annotation");
+          const annoteSpan = window.document.querySelector(selectorForAnnotation(targetCell, targetAnnotation));
+          const lines = annoteSpan.getAttribute("data-code-lines").split(",");
+          const lineIds = lines.map((line) => {
+            return targetCell + "-" + line;
+          })
+          let top = null;
+          let height = null;
+          let parent = null;
+          if (lineIds.length > 0) {
+              //compute the position of the single el (top and bottom and make a div)
+              const el = window.document.getElementById(lineIds[0]);
+              top = el.offsetTop;
+              height = el.offsetHeight;
+              parent = el.parentElement.parentElement;
+            if (lineIds.length > 1) {
+              const lastEl = window.document.getElementById(lineIds[lineIds.length - 1]);
+              const bottom = lastEl.offsetTop + lastEl.offsetHeight;
+              height = bottom - top;
+            }
+            if (top !== null && height !== null && parent !== null) {
+              // cook up a div (if necessary) and position it 
+              let div = window.document.getElementById("code-annotation-line-highlight");
+              if (div === null) {
+                div = window.document.createElement("div");
+                div.setAttribute("id", "code-annotation-line-highlight");
+                div.style.position = 'absolute';
+                parent.appendChild(div);
+              }
+              div.style.top = top - 2 + "px";
+              div.style.height = height + 4 + "px";
+              div.style.left = 0;
+              let gutterDiv = window.document.getElementById("code-annotation-line-highlight-gutter");
+              if (gutterDiv === null) {
+                gutterDiv = window.document.createElement("div");
+                gutterDiv.setAttribute("id", "code-annotation-line-highlight-gutter");
+                gutterDiv.style.position = 'absolute';
+                const codeCell = window.document.getElementById(targetCell);
+                const gutter = codeCell.querySelector('.code-annotation-gutter');
+                gutter.appendChild(gutterDiv);
+              }
+              gutterDiv.style.top = top - 2 + "px";
+              gutterDiv.style.height = height + 4 + "px";
+            }
+            selectedAnnoteEl = annoteEl;
+          }
+        };
+        const unselectCodeLines = () => {
+          const elementsIds = ["code-annotation-line-highlight", "code-annotation-line-highlight-gutter"];
+          elementsIds.forEach((elId) => {
+            const div = window.document.getElementById(elId);
+            if (div) {
+              div.remove();
+            }
+          });
+          selectedAnnoteEl = undefined;
+        };
+          // Handle positioning of the toggle
+      window.addEventListener(
+        "resize",
+        throttle(() => {
+          elRect = undefined;
+          if (selectedAnnoteEl) {
+            selectCodeLines(selectedAnnoteEl);
+          }
+        }, 10)
+      );
+      function throttle(fn, ms) {
+      let throttle = false;
+      let timer;
+        return (...args) => {
+          if(!throttle) { // first call gets through
+              fn.apply(this, args);
+              throttle = true;
+          } else { // all the others get throttled
+              if(timer) clearTimeout(timer); // cancel #2
+              timer = setTimeout(() => {
+                fn.apply(this, args);
+                timer = throttle = false;
+              }, ms);
+          }
+        };
+      }
+        // Attach click handler to the DT
+        const annoteDls = window.document.querySelectorAll('dt[data-target-cell]');
+        for (const annoteDlNode of annoteDls) {
+          annoteDlNode.addEventListener('click', (event) => {
+            const clickedEl = event.target;
+            if (clickedEl !== selectedAnnoteEl) {
+              unselectCodeLines();
+              const activeEl = window.document.querySelector('dt[data-target-cell].code-annotation-active');
+              if (activeEl) {
+                activeEl.classList.remove('code-annotation-active');
+              }
+              selectCodeLines(clickedEl);
+              clickedEl.classList.add('code-annotation-active');
+            } else {
+              // Unselect the line
+              unselectCodeLines();
+              clickedEl.classList.remove('code-annotation-active');
+            }
+          });
+        }
+    const findCites = (el) => {
+      const parentEl = el.parentElement;
+      if (parentEl) {
+        const cites = parentEl.dataset.cites;
+        if (cites) {
+          return {
+            el,
+            cites: cites.split(' ')
+          };
+        } else {
+          return findCites(el.parentElement)
+        }
+      } else {
+        return undefined;
+      }
+    };
+    var bibliorefs = window.document.querySelectorAll('a[role="doc-biblioref"]');
+    for (var i=0; i<bibliorefs.length; i++) {
+      const ref = bibliorefs[i];
+      const citeInfo = findCites(ref);
+      if (citeInfo) {
+        tippyHover(citeInfo.el, function() {
+          var popup = window.document.createElement('div');
+          citeInfo.cites.forEach(function(cite) {
+            var citeDiv = window.document.createElement('div');
+            citeDiv.classList.add('hanging-indent');
+            citeDiv.classList.add('csl-entry');
+            var biblioDiv = window.document.getElementById('ref-' + cite);
+            if (biblioDiv) {
+              citeDiv.innerHTML = biblioDiv.innerHTML;
+            }
+            popup.appendChild(citeDiv);
+          });
+          return popup.innerHTML;
+        });
+      }
+    }
+  });
+  </script>
+</div> <!-- /content -->
+
+
+
+
+</body></html>
