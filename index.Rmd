@@ -1,0 +1,42 @@
+---
+title: "Oncology Analytics Case Study (R)"
+author: "Alpha Traore"
+format:
+  html:
+    toc: true
+    toc-depth: 2
+---
+
+## Overview
+
+This repository presents an oncology analytics case study completed in **R** using synthetic healthcare data.
+
+The analysis focused on:
+
+- patient classification by cancer type
+- time from diagnosis to treatment initiation
+- inference of first-line treatment regimens from observed administration records
+- development of a presentation-ready baseline characteristics table
+
+## Methods
+
+The work followed tidyverse-based, reproducible workflows with emphasis on:
+
+- transparent assumptions
+- data quality checks
+- clear derivation logic
+- presentation-ready outputs
+
+## Project Scope
+
+Key components of the case study include:
+
+- data preparation and cleaning
+- clinical variable derivation
+- regimen inference logic
+- descriptive summary tables
+- interpretation of findings
+
+## Notes
+
+This repository serves as a portfolio project summarizing the scope of the analysis and the methods applied.
